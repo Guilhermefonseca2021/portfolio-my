@@ -1,18 +1,27 @@
 {
-  "name": "portfolio-software-engineer",
-  "version": "0.1.0",
+  "name": "portfolio-fonsecae",
+  "version": "1.0.0",
   "private": true,
+  "description": "Portfólio profissional — Fonsecae.dev. Next.js 15, App Router, Tailwind CSS, TypeScript e Supabase.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.4.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "clsx": "^2.1.0",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^0.400.0",
     "next": "15.0.3",
+    "next-themes": "^0.4.0",
     "react": "19.0.0-rc-66855b96-20241106",
     "react-dom": "19.0.0-rc-66855b96-20241106",
-    "typed.js": "^2.1.0"
+    "tailwind-merge": "^2.5.0",
+    "zod": "^3.23.0"
   },
   "devDependencies": {
     "@types/node": "^20",

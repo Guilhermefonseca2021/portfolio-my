@@ -1,10 +1,42 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ThemeProvider } from "next-themes";
+import { ThemeBackgroundSync } from "@/components/layout/theme-background-sync";
+
+function getSiteUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (envUrl && typeof envUrl === "string" && envUrl.trim() !== "") {
+    try {
+      new URL(envUrl);
+      return envUrl;
+    } catch {
+      // invalid URL — fall through to default
+    }
+  }
+  return "https://fonsecae.dev";
+}
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | Guilherme",
-    default: "Guilherme",
+    template: "%s | Fonsecae.dev",
+    default: "Fonsecae.dev — Portfólio",
+  },
+  description:
+    "Guilherme Fonseca — Engenheiro de Software e Designer especializado na criação de soluções digitais modernas, sistemas, aplicações web e automações.",
+  metadataBase: new URL(getSiteUrl()),
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Fonsecae.dev",
+    title: "Fonsecae.dev — Portfólio de Engenharia de Software",
+    description:
+      "Guilherme Fonseca — Desenvolvedor Full Stack, arquiteto de sistemas e especialista em UX/UI.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fonsecae.dev — Portfólio",
+    description:
+      "Guilherme Fonseca — Engenheiro de Software e Designer especializado em soluções digitais modernas.",
   },
 };
 
@@ -14,13 +46,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="font-bold">
-      <link
-        rel="icon"
-        href="https://iconape.com/wp-content/files/zx/367679/svg/rocket-logo-icon-png-svg.png"
-        type="image/"
-      />
-      <body>{children}</body>
+    <html lang="pt-BR" className="font-sans" suppressHydrationWarning>
+      <body className="bg-background text-foreground antialiased">
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+          <ThemeBackgroundSync />
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

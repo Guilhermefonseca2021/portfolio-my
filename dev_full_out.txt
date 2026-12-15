@@ -1,0 +1,16 @@
+[32m✔[0m [33mConsole Ninja[0m extension is connected to [33mNext.js[0m, see [36mhttps://tinyurl.com/2vt8jxzw[0m
+   ▲ Next.js 15.0.3
+   - Local:        http://localhost:3000
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 4.7s
+ ○ Compiling / ...
+ ✓ Compiled / in 11.3s (1760 modules)
+ GET / 200 in 4864ms
+ GET / 200 in 12187ms
+ GET / 200 in 269ms
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 5.2s (1749 modules)
+ GET /_next/static/chunks/_buildManifest.js 404 in 4341ms
+[?25h
