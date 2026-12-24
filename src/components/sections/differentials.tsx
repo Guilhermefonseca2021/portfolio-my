@@ -67,7 +67,8 @@ export default function TechnicalDifferentials() {
     <section id="diferenciais" className="relative px-6 py-24 lg:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          title="Diferenciais técnicos."
+          route="/diferenciais"
+          title={<>Diferenciais <em className="font-serif italic font-normal text-primary">técnicos.</em></>}
           subtitle="Princípios que norteiam cada projeto que entrego."
         />
 

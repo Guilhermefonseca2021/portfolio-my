@@ -62,7 +62,8 @@ export default function Technologies() {
     <section id="tecnologias" className="relative px-6 py-24 lg:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          title="Tecnologias."
+          route="/tecnologias"
+          title={<>Tecnologias<em className="font-serif italic font-normal text-primary">.</em></>}
           subtitle="Ferramentas que utilizo para entregar qualidade e escala."
         />
 
@@ -70,7 +71,7 @@ export default function Technologies() {
           <div className="lg:col-span-4 order-last lg:order-none">
             <div className="sticky top-24 lg:top-24">
               <div className="space-y-6">
-                <div className="rounded-lg border border-border bg-card p-6">
+                <div className="rounded-3xl border border-border bg-card p-6">
                   <h3 className="text-lg font-semibold mb-4">Stack completa</h3>
                   <ul className="space-y-3">
                     {[
@@ -92,7 +93,7 @@ export default function Technologies() {
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-lg border border-border bg-card p-6">
+                <div className="rounded-3xl border border-border bg-card p-6">
                   <h3 className="text-lg font-semibold mb-4">Abordagem</h3>
                   <p className="text-sm text-muted leading-relaxed">
                     Sem níveis de domínio inventados. Cada tecnologia listada

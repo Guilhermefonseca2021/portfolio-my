@@ -20,13 +20,19 @@ const SOCIALS = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+    <footer className="overflow-hidden border-t border-border bg-background">
+      <div className="mx-auto max-w-7xl px-6 pt-16 lg:px-8">
+        <p aria-hidden="true" className="mb-12 select-none whitespace-nowrap font-display text-[11vw] font-bold uppercase leading-none tracking-tight text-foreground/[0.07] lg:text-[9rem]">
+          Fonsecae.dev
+        </p>
+      </div>
+      <div className="mx-auto max-w-7xl px-6 pb-16 lg:px-8">
         <div className="lg:flex lg:items-center lg:justify-between gap-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
             <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-lg tracking-tight">
-                fonsecae.dev
+              <span className="flex items-center gap-2 font-mono font-bold text-lg tracking-tight">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                fonsecae<span className="text-primary">.dev</span>
               </span>
             </div>
             <p className="text-sm text-muted-foreground max-w-md">

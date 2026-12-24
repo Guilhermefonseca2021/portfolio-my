@@ -35,8 +35,9 @@ export default function Header() {
           className="flex items-center gap-2"
           onClick={() => router.push("/")}
         >
-          <span className="font-mono font-bold text-lg tracking-tight">
-            fonsecae.dev
+          <span className="flex items-center gap-2 font-mono font-bold text-lg tracking-tight">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            fonsecae<span className="text-primary">.dev</span>
           </span>
         </Link>
 
@@ -46,7 +47,7 @@ export default function Header() {
               key={item.name}
               href={item.href}
               onClick={() => router.push(item.href)}
-              className="text-sm font-medium transition-colors hover:text-primary"
+              className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground transition-colors hover:text-primary"
               aria-current={isActive(item.href) ? "page" : undefined}
             >
               {item.name}
@@ -75,8 +76,8 @@ export default function Header() {
         </div>
 
         {open && (
-          <div className="lg:hidden">
-            <div className="border-b border-border bg-background p-6">
+          <div className="absolute inset-x-0 top-full lg:hidden">
+            <div className="border-b border-border bg-background/95 p-6 backdrop-blur-md">
               <div className="flex flex-col gap-4">
                 {NAV.map((item) => (
                   <Link

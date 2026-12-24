@@ -2,12 +2,14 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { ExternalLink, Github } from "lucide-react";
 import { getProjects } from "@/lib/supabase/public";
 import type { ProjectRow } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { cn, toImageSrc } from "@/lib/utils";
+import { RouteLabel } from "@/components/ui/route-label";
 
 const INITIAL_FILTER = "todos";
 
@@ -48,9 +50,10 @@ export default function ProjectsSection() {
     <section id="projetos" className="relative px-6 py-24 lg:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
-          <div className="space-y-2">
-            <h2 className="text-4xl lg:text-52 font-bold leading-[1.05] tracking-tight">
-              Projetos<span className="text-primary">.</span>
+          <div className="space-y-4">
+            <RouteLabel method="GET" path="/projetos" status="200 OK" />
+            <h2 className="font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight lg:text-7xl">
+              <span className="gradient-name">Projetos</span>
             </h2>
             <p className="text-lg text-muted">
               Trabalhos desenvolvidos com foco em arquitetura, performance e
@@ -62,7 +65,7 @@ export default function ProjectsSection() {
             <button
               onClick={() => setFilter(INITIAL_FILTER)}
               className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
+                "rounded-full px-4 py-2 font-mono text-xs font-medium transition-all duration-200",
                 filter === INITIAL_FILTER
                   ? "bg-primary text-primary-foreground shadow-glow"
                   : "border border-border bg-background hover:bg-secondary/50 text-foreground"
@@ -75,7 +78,7 @@ export default function ProjectsSection() {
                 key={cat}
                 onClick={() => setFilter(cat)}
                 className={cn(
-                  "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
+                  "rounded-full px-4 py-2 font-mono text-xs font-medium transition-all duration-200",
                   filter === cat
                     ? "bg-primary text-primary-foreground shadow-glow"
                     : "border border-border bg-background hover:bg-secondary/50 text-foreground"
@@ -109,12 +112,12 @@ export default function ProjectsSection() {
 
         {filteredProjects.length > 0 && (
           <div className="mt-16 text-center">
-            <a
-              href="/projetos"
+            <Link
+              href="/projects"
               className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline transition-colors"
             >
               Ver todos os projetos <ExternalLink className="h-4 w-4" />
-            </a>
+            </Link>
           </div>
         )}
       </div>
@@ -136,9 +139,13 @@ function ProjectCard({
 
   return (
     <motion.div
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, delay: (index % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -6 }}
       className={cn(
-        "group relative rounded-xl border border-border bg-card overflow-hidden transition-all duration-300",
+        "group relative overflow-hidden rounded-3xl border border-border bg-card transition-colors duration-300 hover:border-primary/40",
         isFeatured ? "lg:col-span-6 min-h-[500px]" : "lg:col-span-3 min-h-[400px]",
         isWide ? "lg:col-span-3 min-h-[460px]" : ""
       )}
@@ -167,6 +174,7 @@ function ProjectCard({
       </div>
 
       <div className="p-5 lg:p-6">
+        <RouteLabel method="GET" path={`/projetos/${project.slug}`} className="mb-3" />
         <div className="flex items-center gap-2 mb-3">
           <Badge variant="outline" className="text-[10px]">
             {project.category ?? "Sem categoria"}
@@ -194,12 +202,12 @@ function ProjectCard({
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <a
-            href={`/projetos/${project.slug}`}
+          <Link
+            href={`/projects/${project.slug}`}
             className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
           >
             Ver projeto <span className="text-[10px]">▸</span>
-          </a>
+          </Link>
           {project.repository_url && (
             <a
               href={project.repository_url}

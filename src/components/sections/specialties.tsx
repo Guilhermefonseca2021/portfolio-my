@@ -7,10 +7,13 @@ import {
   Zap,
 } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
-import { FeatureCard } from "@/components/ui/feature-card";
+import { Reveal } from "@/components/ui/reveal";
+import { RouteLabel } from "@/components/ui/route-label";
 
 type Specialty = {
   number: string;
+  method: string;
+  path: string;
   title: string;
   description: string;
   activities: string[];
@@ -21,6 +24,8 @@ type Specialty = {
 const SPECIALTIES: Specialty[] = [
   {
     number: "01",
+    method: "POST",
+    path: "/full-stack",
     title: "Desenvolvimento Full Stack",
     description:
       "Aplicações web completas, do front-end ao back-end, com foco em experiência do usuário e performance.",
@@ -35,6 +40,8 @@ const SPECIALTIES: Specialty[] = [
   },
   {
     number: "02",
+    method: "POST",
+    path: "/backend",
     title: "Backend Development",
     description:
       "APIs robustas, seguras e escaláveis, com integração de bancos de dados e serviços de terceiros.",
@@ -49,6 +56,8 @@ const SPECIALTIES: Specialty[] = [
   },
   {
     number: "03",
+    method: "PUT",
+    path: "/arquitetura",
     title: "Arquitetura de Software",
     description:
       "Projeto de sistemas bem estruturados, de fácil manutenção e preparados para crescer com o negócio.",
@@ -63,6 +72,8 @@ const SPECIALTIES: Specialty[] = [
   },
   {
     number: "04",
+    method: "PATCH",
+    path: "/seguranca",
     title: "Segurança da Informação",
     description:
       "Proteção de dados, autenticação segura e boas práticas em todas as camadas da aplicação.",
@@ -77,6 +88,8 @@ const SPECIALTIES: Specialty[] = [
   },
   {
     number: "05",
+    method: "POST",
+    path: "/ia",
     title: "Inteligência Artificial",
     description:
       "Integração de modelos de IA e automações inteligentes em produtos digitais.",
@@ -91,6 +104,8 @@ const SPECIALTIES: Specialty[] = [
   },
   {
     number: "06",
+    method: "POST",
+    path: "/automacoes",
     title: "Automação e Integrações",
     description:
       "Fluxos automatizados que reduzem trabalho manual e ganham escala com tecnologia.",
@@ -110,97 +125,62 @@ export default function Specialties() {
     <section id="especialidades" className="relative px-6 py-24 lg:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          title="Especialidades."
-          subtitle="Áreas de atuação que norteiam cada solução que entrego."
+          route="/servicos"
+          title={<>Serviços como <em className="font-serif italic font-normal text-primary">endpoints.</em></>}
+          subtitle="Áreas de atuação que norteiam cada solução que entrego — cada uma responde como uma rota."
         />
 
-        {/* Grid uniforme com cards consistentes */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Featured: Full Stack (spans 6 cols) */}
-          <div className="lg:col-span-6 lg:col-start-1">
-            <FeaturedSpecialtyCard spec={SPECIALTIES[0]} />
-          </div>
-
-          {/* Outros 5 cards, 2 colunas cada */}
-          <div className="lg:col-span-6 lg:col-start-7 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-            {SPECIALTIES.slice(1).map((spec) => (
-              <SpecialtyCard key={spec.number} spec={spec} />
-            ))}
-          </div>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {SPECIALTIES.map((spec, i) => (
+            <Reveal key={spec.number} delay={(i % 3) * 0.08} className="h-full">
+              <EndpointCard spec={spec} />
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function FeaturedSpecialtyCard({ spec }: { spec: Specialty }) {
+function EndpointCard({ spec }: { spec: Specialty }) {
   const Icon = spec.icon;
   return (
-    <div className="relative rounded-2xl border border-border bg-card p-8 lg:p-12 shadow-xl border-primary/20 overflow-hidden">
-      <div className="absolute top-0 right-0 p-4 opacity-10">
-        <Icon className="h-24 w-24 text-primary" />
+    <article className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-glow">
+      <div className="flex items-center justify-between gap-3">
+        <RouteLabel method={spec.method} path={spec.path} />
+        <span className="font-mono text-[11px] text-muted-foreground">{spec.number}</span>
       </div>
-      <div className="relative z-10 flex items-start gap-4 mb-6">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Icon className="h-6 w-6" />
-        </div>
-        <div>
-          <span className="text-[11px] font-mono font-medium text-muted tracking-wider uppercase block mb-1">
-            {spec.number}
-          </span>
-          <h3 className="text-2xl font-bold leading-none tracking-tight">
-            {spec.title}
-          </h3>
-        </div>
+      <div className="mt-6 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+        <Icon className="h-5 w-5" />
       </div>
-      <p className="text-sm text-muted leading-relaxed mb-8 max-w-md">
-        {spec.description}
-      </p>
-      <div className="space-y-3 mb-8">
-        {spec.activities.map((activity, i) => (
-          <div key={i} className="flex items-start gap-2">
-            <span className="flex h-2 w-2 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
-              •
-            </span>
-            <span className="text-sm text-foreground leading-relaxed">
-              {activity}
-            </span>
-          </div>
+      <h3 className="mt-5 font-display text-xl font-bold tracking-tight">{spec.title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{spec.description}</p>
+
+      <ul className="mt-5 space-y-2">
+        {spec.activities.map((activity) => (
+          <li key={activity} className="flex items-start gap-2 text-sm text-foreground/90">
+            <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            {activity}
+          </li>
         ))}
-      </div>
-      <div className="flex flex-wrap gap-2 pt-6 border-t border-border/50">
+      </ul>
+
+      <pre className="mt-6 overflow-x-auto rounded-xl border border-border bg-background/70 p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
+{`$ curl -X ${spec.method} fonsecae.dev${spec.path}
+→ 201 Created
+{ "status": "ok", "entrega": "${spec.title}" }`}
+      </pre>
+
+      <div className="mt-auto flex flex-wrap gap-2 pt-6">
         {spec.technologies.map((tech) => (
           <span
             key={tech}
-            className="rounded-full border border-border/50 bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
+            className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
           >
             {tech}
           </span>
         ))}
       </div>
-    </div>
+    </article>
   );
 }
-
-function SpecialtyCard({ spec }: { spec: Specialty }) {
-  const Icon = spec.icon;
-  return (
-    <FeatureCard
-      title={spec.title}
-      description={spec.description}
-      icon={Icon}
-      className="border-primary/10"
-    >
-      {spec.technologies.map((tech) => (
-        <span
-          key={tech}
-          className="mt-4 inline-block rounded-full border border-border/50 bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
-        >
-          {tech}
-        </span>
-      ))}
-    </FeatureCard>
-  );
-}
-
-

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { RouteLabel } from "@/components/ui/route-label";
 
 const CONTACT_ITEMS = [
   {
@@ -94,8 +95,10 @@ export default function Contact() {
           {/* Left: Contact info */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-6">
-              <h2 className="text-4xl lg:text-52 font-bold leading-[1.05] tracking-tight">
-                Vamos construir<span className="text-primary"> algo relevante?</span>
+              <RouteLabel method="POST" path="/contato" />
+              <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight lg:text-6xl">
+                Vamos construir{" "}
+                <em className="font-serif italic font-normal text-primary">algo relevante?</em>
               </h2>
               <p className="text-lg lg:text-xl leading-relaxed text-muted max-w-md">
                 Tem um projeto em mente ou precisa de uma solução digital?
@@ -113,7 +116,7 @@ export default function Contact() {
                     href={item.href}
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
-                    className="flex items-center gap-4 rounded-lg border border-border bg-background p-6 hover:bg-primary/5 hover:border-primary/30 transition-all duration-200"
+                    className="flex items-center gap-4 rounded-3xl border border-border bg-background p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <item.icon />
@@ -133,9 +136,11 @@ export default function Contact() {
           {/* Right: Contact form */}
           <div className="lg:col-span-7">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl border border-border bg-card p-8 lg:p-12 shadow-xl"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-3xl border border-border bg-card p-8 shadow-xl lg:p-10"
             >
               <div className="space-y-6">
                 {status === "success" && (
@@ -235,6 +240,25 @@ export default function Contact() {
                     {errors.message && (
                       <p className="text-xs text-destructive">{errors.message}</p>
                     )}
+                  </div>
+
+                  <div className="overflow-hidden rounded-2xl border border-border bg-background/70">
+                    <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+                      <span className="font-mono text-[11px] text-muted-foreground">request.json</span>
+                      <RouteLabel method="POST" path="/contato" />
+                    </div>
+                    <pre
+                      aria-live="polite"
+                      className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-muted-foreground"
+                    >
+{`{
+  "nome": ${JSON.stringify(formData.name)},
+  "email": ${JSON.stringify(formData.email)},
+  "assunto": ${JSON.stringify(formData.subject)},
+  "mensagem": ${JSON.stringify(formData.message)},
+  "status": ${JSON.stringify(saving ? "enviando…" : status === "success" ? "201 Created" : status === "error" ? "500 — tente o e-mail direto" : "aguardando envio")}
+}`}
+                    </pre>
                   </div>
 
                   <Button

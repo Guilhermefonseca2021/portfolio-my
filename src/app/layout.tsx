@@ -2,6 +2,27 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { ThemeBackgroundSync } from "@/components/layout/theme-background-sync";
+import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-grotesk",
+  display: "swap",
+});
+
+const serifDisplay = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif-display",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 function getSiteUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -46,7 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className="font-sans" suppressHydrationWarning>
+    <html lang="pt-BR" className={`${grotesk.variable} ${serifDisplay.variable} ${jetbrainsMono.variable} font-sans`} suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <ThemeBackgroundSync />

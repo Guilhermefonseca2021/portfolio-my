@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { Mail, Globe, Code, Zap, Shield, Brain } from "lucide-react";
 import avatar from "@/_public/logo.jpeg";
+import { RouteLabel } from "@/components/ui/route-label";
+import { Reveal } from "@/components/ui/reveal";
 
 const INFO = [
   {
@@ -42,9 +44,10 @@ export default function About() {
               </motion.div>
             </div>
 
-            <div className="space-y-6">
-              <h2 className="text-4xl lg:text-52 font-bold leading-[1.05] tracking-tight">
-                Sobre<span className="text-primary"> mim.</span>
+            <Reveal className="space-y-6">
+              <RouteLabel method="GET" path="/sobre" status="200 OK" />
+              <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight lg:text-6xl">
+                Sobre <em className="font-serif italic font-normal text-primary">mim.</em>
               </h2>
               <p className="text-lg lg:text-xl leading-relaxed text-muted max-w-xl">
                 Sou desenvolvedor e designer especializado na criação de
@@ -61,13 +64,13 @@ export default function About() {
                 digitais eficientes, bem estruturados e preparados para
                 evoluir.
               </p>
-            </div>
+            </Reveal>
           </div>
 
           {/* Right column: Complementary info (5/12) */}
           <div className="lg:col-span-5 space-y-8">
-            <div className="rounded-xl border border-border bg-card p-8">
-              <h3 className="text-lg font-semibold mb-6">Informações</h3>
+            <div className="rounded-3xl border border-border bg-card p-8">
+              <h3 className="mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">{"// informações"}</h3>
               <div className="space-y-4">
                 {INFO.map((item) => (
                   <div key={item.label} className="flex justify-between items-start border-b border-border/50 pb-3 last:border-0 last:pb-0">
@@ -80,8 +83,8 @@ export default function About() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-8">
-              <h3 className="text-lg font-semibold mb-6">Áreas de foco</h3>
+            <div className="rounded-3xl border border-border bg-card p-8">
+              <h3 className="mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">{"// áreas de foco"}</h3>
               <div className="grid gap-3">
                 {HIGHLIGHTS.map((h) => (
                   <div
@@ -95,8 +98,8 @@ export default function About() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-8">
-              <h3 className="text-lg font-semibold mb-6">Contato direto</h3>
+            <div className="rounded-3xl border border-border bg-card p-8">
+              <h3 className="mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">{"// contato direto"}</h3>
               <div className="space-y-4">
                 <Link
                   href="mailto:contato@fonsecae.dev"

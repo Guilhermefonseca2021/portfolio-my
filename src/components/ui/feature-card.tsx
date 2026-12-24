@@ -23,16 +23,20 @@ export function FeatureCard({
 }: FeatureCardProps) {
   return (
     <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       whileHover={hoverLift ? { y: -6 } : undefined}
       className={cn(
-        "relative rounded-xl border border-border bg-card p-6 transition-all duration-300 group",
+        "group relative h-full rounded-3xl border border-border bg-card p-6 transition-colors duration-300 hover:border-primary/40",
         className,
       )}
     >
       <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-6 group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
         <Icon />
       </div>
-      <h3 className="text-lg font-semibold leading-none tracking-tight mb-3">
+      <h3 className="font-display text-lg font-bold leading-tight tracking-tight mb-3">
         {title}
       </h3>
       <p className="text-sm text-muted leading-relaxed mb-6">

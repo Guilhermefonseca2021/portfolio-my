@@ -1,0 +1,1203 @@
+diff --git a/src/app/(public)/projects/page.tsx b/src/app/(public)/projects/page.tsx
+index 40cb674..ede3642 100644
+--- a/src/app/(public)/projects/page.tsx
++++ b/src/app/(public)/projects/page.tsx
+@@ -1,5 +1,6 @@
+ import { getProjects } from "@/lib/supabase/public";
+ import { ProjectCard } from "@/components/projects/project-card";
++import { RouteLabel } from "@/components/ui/route-label";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -15,7 +16,10 @@ export default async function ProjectsPage() {
+   return (
+     <section className="px-6 py-24">
+       <div className="mx-auto max-w-7xl">
+-        <h1 className="text-3xl font-bold tracking-tight mb-12">Projetos</h1>
++        <RouteLabel method="GET" path="/projetos" status="200 OK" className="mb-5" />
++        <h1 className="mb-12 font-display text-6xl font-bold uppercase leading-[0.95] tracking-tight lg:text-8xl">
++          <span className="gradient-name">Projetos</span>
++        </h1>
+         <div className="grid gap-6 md:grid-cols-3">
+           {items.length > 0 ? (
+             items.map((project) => (
+diff --git a/src/app/globals.css b/src/app/globals.css
+index ca5468a..ea9c5e3 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -140,7 +140,7 @@
+   body {
+     @apply bg-background text-foreground antialiased;
+     font-feature-settings: "rlig" 1, "calt" 1;
+-    font-family: var(--font-sans);
++    font-family: var(--font-grotesk), system-ui, sans-serif;
+     overflow-x: hidden;
+   }
+ 
+@@ -502,4 +502,43 @@
+   .light-bg-svg {
+     display: none !important;
+   }
+-}
+\ No newline at end of file
++}
++/* ============================================
++   API CONCEPT — utilidades da reformulação
++   ============================================ */
++@layer utilities {
++  .gradient-name {
++    background: linear-gradient(92deg, rgb(var(--primary)) 0%, #6d5cff 55%, #38bdf8 100%);
++    -webkit-background-clip: text;
++    -webkit-text-fill-color: transparent;
++    background-clip: text;
++  }
++  .text-outline {
++    color: transparent;
++    -webkit-text-stroke: 1.5px rgb(var(--foreground) / 0.55);
++  }
++  .bg-blueprint {
++    background-image:
++      linear-gradient(rgb(var(--foreground) / 0.045) 1px, transparent 1px),
++      linear-gradient(90deg, rgb(var(--foreground) / 0.045) 1px, transparent 1px);
++    background-size: 56px 56px;
++    mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 40%, transparent 100%);
++    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 40%, transparent 100%);
++  }
++  .marquee-track {
++    display: flex;
++    width: max-content;
++    animation: marquee 32s linear infinite;
++  }
++  .marquee-track:hover { animation-play-state: paused; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  html { scroll-behavior: auto; }
++  .marquee-track { animation: none; }
++  *, *::before, *::after {
++    animation-duration: 0.01ms !important;
++    animation-iteration-count: 1 !important;
++    transition-duration: 0.01ms !important;
++  }
++}
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index f3bb846..4b251db 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -2,6 +2,27 @@ import type { Metadata } from "next";
+ import "./globals.css";
+ import { ThemeProvider } from "next-themes";
+ import { ThemeBackgroundSync } from "@/components/layout/theme-background-sync";
++import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
++
++const grotesk = Space_Grotesk({
++  subsets: ["latin"],
++  variable: "--font-grotesk",
++  display: "swap",
++});
++
++const serifDisplay = Instrument_Serif({
++  subsets: ["latin"],
++  weight: "400",
++  style: ["normal", "italic"],
++  variable: "--font-serif-display",
++  display: "swap",
++});
++
++const jetbrainsMono = JetBrains_Mono({
++  subsets: ["latin"],
++  variable: "--font-jetbrains",
++  display: "swap",
++});
+ 
+ function getSiteUrl(): string {
+   const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
+@@ -46,7 +67,7 @@ export default function RootLayout({
+   children: React.ReactNode;
+ }) {
+   return (
+-    <html lang="pt-BR" className="font-sans" suppressHydrationWarning>
++    <html lang="pt-BR" className={`${grotesk.variable} ${serifDisplay.variable} ${jetbrainsMono.variable} font-sans`} suppressHydrationWarning>
+       <body className="bg-background text-foreground antialiased">
+         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+           <ThemeBackgroundSync />
+diff --git a/src/app/not-found.tsx b/src/app/not-found.tsx
+new file mode 100644
+index 0000000..44822c2
+--- /dev/null
++++ b/src/app/not-found.tsx
+@@ -0,0 +1,60 @@
++import Link from "next/link";
++import { RouteLabel } from "@/components/ui/route-label";
++
++const ROTAS = [
++  { method: "GET", path: "/", label: "início" },
++  { method: "GET", path: "/#sobre", label: "sobre" },
++  { method: "GET", path: "/#especialidades", label: "serviços" },
++  { method: "GET", path: "/projects", label: "projetos" },
++  { method: "POST", path: "/#contato", label: "contato" },
++];
++
++export default function NotFound() {
++  return (
++    <main className="relative flex min-h-screen items-center overflow-hidden px-6 py-24">
++      <div aria-hidden="true" className="bg-blueprint absolute inset-0" />
++      <div className="relative mx-auto w-full max-w-3xl">
++        <RouteLabel method="GET" path="/rota-inexistente" />
++        <h1 className="mt-8 font-display text-7xl font-bold uppercase leading-[0.92] tracking-tight lg:text-9xl">
++          <span className="gradient-name">404</span>
++        </h1>
++        <p className="mt-6 font-display text-3xl font-medium tracking-tight lg:text-4xl">
++          Essa rota <em className="font-serif italic font-normal text-primary">não existe.</em>
++        </p>
++        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
++          A página que você procurou não foi encontrada — mas a API responde
++          com as rotas válidas abaixo.
++        </p>
++
++        <div className="mt-10 overflow-hidden rounded-3xl border border-border bg-card">
++          <div className="flex items-center justify-between border-b border-border px-5 py-3">
++            <span className="font-mono text-[11px] text-muted-foreground">response.json</span>
++            <span className="font-mono text-[11px] font-bold text-destructive">404 Not Found</span>
++          </div>
++          <pre className="overflow-x-auto p-5 font-mono text-xs leading-relaxed text-muted-foreground">
++{`{
++  "erro": "rota não encontrada",
++  "status": 404,
++  "rotas_validas": ["/", "/#sobre", "/#especialidades", "/projects", "/#contato"]
++}`}
++          </pre>
++          <ul className="divide-y divide-border border-t border-border">
++            {ROTAS.map((rota) => (
++              <li key={rota.path}>
++                <Link
++                  href={rota.path}
++                  className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-primary/5"
++                >
++                  <RouteLabel method={rota.method} path={rota.path} />
++                  <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
++                    {rota.label} →
++                  </span>
++                </Link>
++              </li>
++            ))}
++          </ul>
++        </div>
++      </div>
++    </main>
++  );
++}
+diff --git a/src/components/layout/footer.tsx b/src/components/layout/footer.tsx
+index 5832ed3..7a78060 100644
+--- a/src/components/layout/footer.tsx
++++ b/src/components/layout/footer.tsx
+@@ -20,13 +20,19 @@ const SOCIALS = [
+ 
+ export default function Footer() {
+   return (
+-    <footer className="border-t border-border bg-background">
+-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
++    <footer className="overflow-hidden border-t border-border bg-background">
++      <div className="mx-auto max-w-7xl px-6 pt-16 lg:px-8">
++        <p aria-hidden="true" className="mb-12 select-none whitespace-nowrap font-display text-[11vw] font-bold uppercase leading-none tracking-tight text-foreground/[0.07] lg:text-[9rem]">
++          Fonsecae.dev
++        </p>
++      </div>
++      <div className="mx-auto max-w-7xl px-6 pb-16 lg:px-8">
+         <div className="lg:flex lg:items-center lg:justify-between gap-8">
+           <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+             <div className="flex items-center gap-2">
+-              <span className="font-mono font-bold text-lg tracking-tight">
+-                fonsecae.dev
++              <span className="flex items-center gap-2 font-mono font-bold text-lg tracking-tight">
++                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
++                fonsecae<span className="text-primary">.dev</span>
+               </span>
+             </div>
+             <p className="text-sm text-muted-foreground max-w-md">
+diff --git a/src/components/layout/header.tsx b/src/components/layout/header.tsx
+index 7145a40..a143a8c 100644
+--- a/src/components/layout/header.tsx
++++ b/src/components/layout/header.tsx
+@@ -35,8 +35,9 @@ export default function Header() {
+           className="flex items-center gap-2"
+           onClick={() => router.push("/")}
+         >
+-          <span className="font-mono font-bold text-lg tracking-tight">
+-            fonsecae.dev
++          <span className="flex items-center gap-2 font-mono font-bold text-lg tracking-tight">
++            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
++            fonsecae<span className="text-primary">.dev</span>
+           </span>
+         </Link>
+ 
+@@ -46,7 +47,7 @@ export default function Header() {
+               key={item.name}
+               href={item.href}
+               onClick={() => router.push(item.href)}
+-              className="text-sm font-medium transition-colors hover:text-primary"
++              className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground transition-colors hover:text-primary"
+               aria-current={isActive(item.href) ? "page" : undefined}
+             >
+               {item.name}
+@@ -75,8 +76,8 @@ export default function Header() {
+         </div>
+ 
+         {open && (
+-          <div className="lg:hidden">
+-            <div className="border-b border-border bg-background p-6">
++          <div className="absolute inset-x-0 top-full lg:hidden">
++            <div className="border-b border-border bg-background/95 p-6 backdrop-blur-md">
+               <div className="flex flex-col gap-4">
+                 {NAV.map((item) => (
+                   <Link
+diff --git a/src/components/sections/about.tsx b/src/components/sections/about.tsx
+index dc5dd5b..d816e53 100644
+--- a/src/components/sections/about.tsx
++++ b/src/components/sections/about.tsx
+@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
+ import Image from "next/image";
+ import { Mail, Globe, Code, Zap, Shield, Brain } from "lucide-react";
+ import avatar from "@/_public/logo.jpeg";
++import { RouteLabel } from "@/components/ui/route-label";
++import { Reveal } from "@/components/ui/reveal";
+ 
+ const INFO = [
+   {
+@@ -42,9 +44,10 @@ export default function About() {
+               </motion.div>
+             </div>
+ 
+-            <div className="space-y-6">
+-              <h2 className="text-4xl lg:text-52 font-bold leading-[1.05] tracking-tight">
+-                Sobre<span className="text-primary"> mim.</span>
++            <Reveal className="space-y-6">
++              <RouteLabel method="GET" path="/sobre" status="200 OK" />
++              <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight lg:text-6xl">
++                Sobre <em className="font-serif italic font-normal text-primary">mim.</em>
+               </h2>
+               <p className="text-lg lg:text-xl leading-relaxed text-muted max-w-xl">
+                 Sou desenvolvedor e designer especializado na criação de
+@@ -61,13 +64,13 @@ export default function About() {
+                 digitais eficientes, bem estruturados e preparados para
+                 evoluir.
+               </p>
+-            </div>
++            </Reveal>
+           </div>
+ 
+           {/* Right column: Complementary info (5/12) */}
+           <div className="lg:col-span-5 space-y-8">
+-            <div className="rounded-xl border border-border bg-card p-8">
+-              <h3 className="text-lg font-semibold mb-6">Informações</h3>
++            <div className="rounded-3xl border border-border bg-card p-8">
++              <h3 className="mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">{"// informações"}</h3>
+               <div className="space-y-4">
+                 {INFO.map((item) => (
+                   <div key={item.label} className="flex justify-between items-start border-b border-border/50 pb-3 last:border-0 last:pb-0">
+@@ -80,8 +83,8 @@ export default function About() {
+               </div>
+             </div>
+ 
+-            <div className="rounded-xl border border-border bg-card p-8">
+-              <h3 className="text-lg font-semibold mb-6">Áreas de foco</h3>
++            <div className="rounded-3xl border border-border bg-card p-8">
++              <h3 className="mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">{"// áreas de foco"}</h3>
+               <div className="grid gap-3">
+                 {HIGHLIGHTS.map((h) => (
+                   <div
+@@ -95,8 +98,8 @@ export default function About() {
+               </div>
+             </div>
+ 
+-            <div className="rounded-xl border border-border bg-card p-8">
+-              <h3 className="text-lg font-semibold mb-6">Contato direto</h3>
++            <div className="rounded-3xl border border-border bg-card p-8">
++              <h3 className="mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">{"// contato direto"}</h3>
+               <div className="space-y-4">
+                 <Link
+                   href="mailto:contato@fonsecae.dev"
+diff --git a/src/components/sections/contact.tsx b/src/components/sections/contact.tsx
+index 7415d3c..b521c5d 100644
+--- a/src/components/sections/contact.tsx
++++ b/src/components/sections/contact.tsx
+@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
+ import { Label } from "@/components/ui/input";
+ import { Textarea } from "@/components/ui/input";
+ import { cn } from "@/lib/utils";
++import { RouteLabel } from "@/components/ui/route-label";
+ 
+ const CONTACT_ITEMS = [
+   {
+@@ -94,8 +95,10 @@ export default function Contact() {
+           {/* Left: Contact info */}
+           <div className="lg:col-span-5 space-y-8">
+             <div className="space-y-6">
+-              <h2 className="text-4xl lg:text-52 font-bold leading-[1.05] tracking-tight">
+-                Vamos construir<span className="text-primary"> algo relevante?</span>
++              <RouteLabel method="POST" path="/contato" />
++              <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight lg:text-6xl">
++                Vamos construir{" "}
++                <em className="font-serif italic font-normal text-primary">algo relevante?</em>
+               </h2>
+               <p className="text-lg lg:text-xl leading-relaxed text-muted max-w-md">
+                 Tem um projeto em mente ou precisa de uma solução digital?
+@@ -113,7 +116,7 @@ export default function Contact() {
+                     href={item.href}
+                     target={external ? "_blank" : undefined}
+                     rel={external ? "noopener noreferrer" : undefined}
+-                    className="flex items-center gap-4 rounded-lg border border-border bg-background p-6 hover:bg-primary/5 hover:border-primary/30 transition-all duration-200"
++                    className="flex items-center gap-4 rounded-3xl border border-border bg-background p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5"
+                   >
+                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                       <item.icon />
+@@ -133,9 +136,11 @@ export default function Contact() {
+           {/* Right: Contact form */}
+           <div className="lg:col-span-7">
+             <motion.div
+-              initial={{ opacity: 0, y: 20 }}
+-              animate={{ opacity: 1, y: 0 }}
+-              className="rounded-xl border border-border bg-card p-8 lg:p-12 shadow-xl"
++              initial={{ opacity: 0, y: 24 }}
++              whileInView={{ opacity: 1, y: 0 }}
++              viewport={{ once: true, margin: "-60px" }}
++              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
++              className="rounded-3xl border border-border bg-card p-8 shadow-xl lg:p-10"
+             >
+               <div className="space-y-6">
+                 {status === "success" && (
+@@ -237,6 +242,25 @@ export default function Contact() {
+                     )}
+                   </div>
+ 
++                  <div className="overflow-hidden rounded-2xl border border-border bg-background/70">
++                    <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
++                      <span className="font-mono text-[11px] text-muted-foreground">request.json</span>
++                      <RouteLabel method="POST" path="/contato" />
++                    </div>
++                    <pre
++                      aria-live="polite"
++                      className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-muted-foreground"
++                    >
++{`{
++  "nome": ${JSON.stringify(formData.name)},
++  "email": ${JSON.stringify(formData.email)},
++  "assunto": ${JSON.stringify(formData.subject)},
++  "mensagem": ${JSON.stringify(formData.message)},
++  "status": ${JSON.stringify(saving ? "enviando…" : status === "success" ? "201 Created" : status === "error" ? "500 — tente o e-mail direto" : "aguardando envio")}
++}`}
++                    </pre>
++                  </div>
++
+                   <Button
+                     type="submit"
+                     size="lg"
+diff --git a/src/components/sections/differentials.tsx b/src/components/sections/differentials.tsx
+index 3aafdb2..8cca647 100644
+--- a/src/components/sections/differentials.tsx
++++ b/src/components/sections/differentials.tsx
+@@ -67,7 +67,8 @@ export default function TechnicalDifferentials() {
+     <section id="diferenciais" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+       <div className="mx-auto max-w-7xl">
+         <SectionHeader
+-          title="Diferenciais técnicos."
++          route="/diferenciais"
++          title={<>Diferenciais <em className="font-serif italic font-normal text-primary">técnicos.</em></>}
+           subtitle="Princípios que norteiam cada projeto que entrego."
+         />
+ 
+diff --git a/src/components/sections/hero.tsx b/src/components/sections/hero.tsx
+index e07f057..5ce8556 100644
+--- a/src/components/sections/hero.tsx
++++ b/src/components/sections/hero.tsx
+@@ -1,111 +1,127 @@
+ "use client";
+ 
+-import { ArrowRight, Mail, Code, Server, Layers, Shield, Brain, Zap } from "lucide-react";
++import { motion, useReducedMotion } from "framer-motion";
++import { ArrowRight, ArrowDownRight, Mail } from "lucide-react";
+ import { Button } from "@/components/ui/button";
++import { RouteLabel } from "@/components/ui/route-label";
+ 
+-const SPECIALTIES = [
+-  { title: "Full Stack", icon: Code },
+-  { title: "Backend", icon: Server },
+-  { title: "Arquitetura", icon: Layers },
+-  { title: "Segurança", icon: Shield },
+-  { title: "IA", icon: Brain },
+-  { title: "Automações", icon: Zap },
++const MARQUEE = [
++  "React", "Next.js", "TypeScript", "Node.js", "Java", "PostgreSQL",
++  "Supabase", "Tailwind CSS", "Docker", "APIs REST", "Automações", "IA",
++];
++
++const STATS = [
++  { value: "06", label: "áreas de especialidade" },
++  { value: "05", label: "frentes de tecnologia" },
++  { value: "Full Stack", label: "perfil de atuação" },
++  { value: "200 OK", label: "status — disponível" },
+ ];
+ 
+ export default function Hero() {
++  const reduce = useReducedMotion();
++  const fade = (delay: number) => ({
++    initial: reduce ? false : { opacity: 0, y: 32 },
++    animate: { opacity: 1, y: 0 },
++    transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] as const },
++  });
++
+   return (
+-    <section
+-      id="hero"
+-      className="relative min-h-screen flex flex-col justify-center px-6 pt-20 pb-24 overflow-hidden"
+-      aria-label="Hero"
+-    >
+-      <div className="mx-auto max-w-7xl">
+-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+-          {/* Left column: Content (8/12 on desktop) */}
+-          <div className="lg:col-span-8 space-y-8">
+-            {/* Top label */}
+-            <div
+-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-4 py-1.5 text-[11px] font-medium tracking-wider text-muted transition-colors"
+-            >
+-              <span className="relative flex h-1.5 w-1.5 rounded-full bg-primary animate-pulse"></span>
+-              Disponível para novos projetos
+-            </div>
++    <section id="hero" className="relative overflow-hidden" aria-label="Hero">
++      <div aria-hidden="true" className="bg-blueprint absolute inset-0" />
++      <div
++        aria-hidden="true"
++        className="pointer-events-none absolute -top-40 right-0 h-[560px] w-[560px] translate-x-1/3 rounded-full bg-primary/10 blur-[130px]"
++      />
+ 
+-            {/* Main title */}
+-            <h1 className="text-[56px] lg:text-[80px] font-black leading-[1.02] tracking-tight text-balance text-foreground">
+-              Transformando<span className="text-primary"> ideias</span> em
+-              soluções<span className="text-primary"> digitais.</span>
+-            </h1>
++      <div className="relative mx-auto max-w-7xl px-6 pb-16 pt-16 lg:px-8 lg:pt-24">
++        <motion.div {...fade(0)} className="flex flex-wrap items-center justify-between gap-4">
++          <RouteLabel method="GET" path="/guilherme-fonseca" status="200 OK" />
++          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-4 py-1.5 font-mono text-[11px] tracking-wider text-muted-foreground">
++            <span className="relative flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
++            Disponível para novos projetos
++          </span>
++        </motion.div>
+ 
+-            {/* Description */}
+-            <p className="text-lg lg:text-xl leading-relaxed text-muted max-w-xl text-balance">
++        <motion.h1
++          {...fade(0.08)}
++          className="mt-10 font-display font-bold uppercase leading-[0.92] tracking-tight"
++        >
++          <span className="gradient-name block text-[13.5vw] lg:text-[10.5rem]">Guilherme</span>
++          <span className="text-outline block text-[13.5vw] lg:text-[10.5rem]">Fonseca</span>
++        </motion.h1>
++
++        <div className="mt-10 grid items-end gap-10 lg:grid-cols-12">
++          <motion.div {...fade(0.16)} className="space-y-6 lg:col-span-8">
++            <p className="font-display text-3xl font-medium leading-tight tracking-tight lg:text-4xl">
++              Tecnologia, <em className="font-serif italic font-normal text-primary">design</em>{" "}
++              &amp; código — transformando <em className="font-serif italic font-normal">ideias</em>{" "}
++              em soluções <em className="font-serif italic font-normal text-primary">digitais.</em>
++            </p>
++            <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+               Desenvolvo sistemas, aplicações web e experiências digitais com
+               foco em arquitetura, performance, segurança e qualidade de
+               engenharia.
+             </p>
+-
+-            {/* CTA buttons */}
+             <div className="flex flex-wrap items-center gap-4">
+-              <Button
+-                size="lg"
+-                className="flex items-center gap-2"
+-                href="#projetos"
+-              >
+-                Ver projetos
+-                <ArrowRight className="h-5 w-5" />
++              <Button size="lg" className="rounded-full" href="#projetos">
++                Ver projetos <ArrowRight className="h-5 w-5" />
+               </Button>
+-              <Button
+-                variant="outline"
+-                size="lg"
+-                className="flex items-center gap-2"
+-                href="mailto:contato@fonsecae.dev"
+-              >
++              <Button variant="outline" size="lg" className="rounded-full" href="mailto:contato@fonsecae.dev">
+                 <Mail className="h-5 w-5" /> Entre em contato
+               </Button>
+             </div>
++          </motion.div>
+ 
+-            {/* Specialties chips */}
+-            <div className="flex flex-wrap gap-3">
+-              {SPECIALTIES.map((spec) => (
+-                <div
+-                  key={spec.title}
+-                  className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-xs font-medium text-muted hover:border-primary/50 transition-colors"
+-                >
+-                  <spec.icon className="h-3 w-3" />
+-                  {spec.title}
+-                </div>
+-              ))}
+-            </div>
+-          </div>
++          <motion.div {...fade(0.24)} className="hidden justify-end lg:col-span-4 lg:flex">
++            <a
++              href="#contato"
++              aria-label="Vamos conversar — ir para contato"
++              className="group relative grid h-36 w-36 place-items-center rounded-full border border-border bg-card/60 backdrop-blur transition-colors hover:border-primary/50"
++            >
++              <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-spin-slow" aria-hidden="true">
++                <defs>
++                  <path id="hero-circle" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
++                </defs>
++                <text className="fill-muted-foreground font-mono text-[8.5px] uppercase tracking-[2.5px]">
++                  <textPath href="#hero-circle">vamos conversar • vamos conversar •</textPath>
++                </text>
++              </svg>
++              <ArrowDownRight className="h-8 w-8 text-primary transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
++            </a>
++          </motion.div>
++        </div>
+ 
+-          {/* Right column: Graphic elements (4/12 on desktop) */}
+-          <div className="lg:col-span-4 hidden lg:block relative">
+-            <div className="relative h-64">
+-              <div className="absolute inset-0 bg-primary/10 rounded-2xl blur-[40px]" />
+-              <div className="absolute inset-0 bg-accent/5 rounded-2xl blur-[60px]" />
+-              <div className="relative h-full w-full grid gap-1 opacity-20">
+-                {[...Array(16)].map((_, i) => (
+-                  <div
+-                    key={i}
+-                    className="bg-primary rounded-sm"
+-                    style={{
+-                      width: i % 2 === 0 ? "1px" : "2px",
+-                      height: i % 3 === 0 ? "2px" : "1px",
+-                    }}
+-                  />
+-                ))}
+-              </div>
+-              <div className="absolute top-1/4 right-0 h-[1px] w-full bg-border/50" />
+-              <div className="absolute bottom-1/4 left-0 h-[1px] w-full bg-border/50" />
++        <motion.div
++          {...fade(0.3)}
++          className="mt-16 grid grid-cols-2 border-y border-border lg:grid-cols-4"
++        >
++          {STATS.map((stat) => (
++            <div key={stat.label} className="border-border px-5 py-6 [&:nth-child(odd)]:border-r lg:border-r lg:last:border-r-0">
++              <p className="font-display text-3xl font-bold tracking-tight lg:text-4xl">{stat.value}</p>
++              <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
++                {stat.label}
++              </p>
+             </div>
+-          </div>
+-        </div>
++          ))}
++        </motion.div>
+       </div>
+ 
+-      {/* Background depth elements */}
+-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -translate-y-1/3 translate-x-1/3" />
+-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4" />
++      <div className="relative overflow-hidden border-b border-border py-5" aria-hidden="true">
++        <div className="marquee-track gap-0">
++          {[0, 1].map((copy) => (
++            <div key={copy} className="flex shrink-0 items-center">
++              {MARQUEE.map((tech) => (
++                <span
++                  key={`${copy}-${tech}`}
++                  className="flex items-center gap-8 pr-8 font-display text-2xl font-semibold uppercase tracking-tight text-muted-foreground/70"
++                >
++                  {tech}
++                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
++                </span>
++              ))}
++            </div>
++          ))}
++        </div>
+       </div>
+     </section>
+   );
+diff --git a/src/components/sections/process.tsx b/src/components/sections/process.tsx
+index 6107377..cd33cd5 100644
+--- a/src/components/sections/process.tsx
++++ b/src/components/sections/process.tsx
+@@ -46,8 +46,9 @@ export default function Process() {
+     <section id="processo" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+       <div className="mx-auto max-w-7xl">
+         <SectionHeader
+-          title="Processo de desenvolvimento."
+-          subtitle="Cada projeto segue um método estruturado para garantir qualidade, previsibilidade e entregas consistentes."
++          route="/processo"
++          title={<>Processo de <em className="font-serif italic font-normal text-primary">desenvolvimento.</em></>}
++          subtitle="Cada projeto segue um método estruturado para garantir qualidade, previsibilidade e entregas consistentes — do request ao deploy."
+         />
+ 
+         <div className="relative">
+diff --git a/src/components/sections/projects.tsx b/src/components/sections/projects.tsx
+index e2ae178..b735ca4 100644
+--- a/src/components/sections/projects.tsx
++++ b/src/components/sections/projects.tsx
+@@ -2,12 +2,14 @@
+ 
+ import { motion } from "framer-motion";
+ import Image from "next/image";
++import Link from "next/link";
+ import { useState, useEffect, useCallback } from "react";
+ import { ExternalLink, Github } from "lucide-react";
+ import { getProjects } from "@/lib/supabase/public";
+ import type { ProjectRow } from "@/types/database";
+ import { Badge } from "@/components/ui/badge";
+ import { cn, toImageSrc } from "@/lib/utils";
++import { RouteLabel } from "@/components/ui/route-label";
+ 
+ const INITIAL_FILTER = "todos";
+ 
+@@ -48,9 +50,10 @@ export default function ProjectsSection() {
+     <section id="projetos" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+       <div className="mx-auto max-w-7xl">
+         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
+-          <div className="space-y-2">
+-            <h2 className="text-4xl lg:text-52 font-bold leading-[1.05] tracking-tight">
+-              Projetos<span className="text-primary">.</span>
++          <div className="space-y-4">
++            <RouteLabel method="GET" path="/projetos" status="200 OK" />
++            <h2 className="font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight lg:text-7xl">
++              <span className="gradient-name">Projetos</span>
+             </h2>
+             <p className="text-lg text-muted">
+               Trabalhos desenvolvidos com foco em arquitetura, performance e
+@@ -62,7 +65,7 @@ export default function ProjectsSection() {
+             <button
+               onClick={() => setFilter(INITIAL_FILTER)}
+               className={cn(
+-                "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
++                "rounded-full px-4 py-2 font-mono text-xs font-medium transition-all duration-200",
+                 filter === INITIAL_FILTER
+                   ? "bg-primary text-primary-foreground shadow-glow"
+                   : "border border-border bg-background hover:bg-secondary/50 text-foreground"
+@@ -75,7 +78,7 @@ export default function ProjectsSection() {
+                 key={cat}
+                 onClick={() => setFilter(cat)}
+                 className={cn(
+-                  "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
++                  "rounded-full px-4 py-2 font-mono text-xs font-medium transition-all duration-200",
+                   filter === cat
+                     ? "bg-primary text-primary-foreground shadow-glow"
+                     : "border border-border bg-background hover:bg-secondary/50 text-foreground"
+@@ -109,12 +112,12 @@ export default function ProjectsSection() {
+ 
+         {filteredProjects.length > 0 && (
+           <div className="mt-16 text-center">
+-            <a
+-              href="/projetos"
++            <Link
++              href="/projects"
+               className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline transition-colors"
+             >
+               Ver todos os projetos <ExternalLink className="h-4 w-4" />
+-            </a>
++            </Link>
+           </div>
+         )}
+       </div>
+@@ -136,9 +139,13 @@ function ProjectCard({
+ 
+   return (
+     <motion.div
++      initial={{ opacity: 0, y: 28 }}
++      whileInView={{ opacity: 1, y: 0 }}
++      viewport={{ once: true, margin: "-60px" }}
++      transition={{ duration: 0.55, delay: (index % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+       whileHover={{ y: -6 }}
+       className={cn(
+-        "group relative rounded-xl border border-border bg-card overflow-hidden transition-all duration-300",
++        "group relative overflow-hidden rounded-3xl border border-border bg-card transition-colors duration-300 hover:border-primary/40",
+         isFeatured ? "lg:col-span-6 min-h-[500px]" : "lg:col-span-3 min-h-[400px]",
+         isWide ? "lg:col-span-3 min-h-[460px]" : ""
+       )}
+@@ -167,6 +174,7 @@ function ProjectCard({
+       </div>
+ 
+       <div className="p-5 lg:p-6">
++        <RouteLabel method="GET" path={`/projetos/${project.slug}`} className="mb-3" />
+         <div className="flex items-center gap-2 mb-3">
+           <Badge variant="outline" className="text-[10px]">
+             {project.category ?? "Sem categoria"}
+@@ -194,12 +202,12 @@ function ProjectCard({
+         </div>
+ 
+         <div className="flex items-center justify-between gap-4">
+-          <a
+-            href={`/projetos/${project.slug}`}
++          <Link
++            href={`/projects/${project.slug}`}
+             className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+           >
+             Ver projeto <span className="text-[10px]">▸</span>
+-          </a>
++          </Link>
+           {project.repository_url && (
+             <a
+               href={project.repository_url}
+diff --git a/src/components/sections/specialties.tsx b/src/components/sections/specialties.tsx
+index ea288f6..798250c 100644
+--- a/src/components/sections/specialties.tsx
++++ b/src/components/sections/specialties.tsx
+@@ -7,10 +7,13 @@ import {
+   Zap,
+ } from "lucide-react";
+ import { SectionHeader } from "@/components/ui/section-header";
+-import { FeatureCard } from "@/components/ui/feature-card";
++import { Reveal } from "@/components/ui/reveal";
++import { RouteLabel } from "@/components/ui/route-label";
+ 
+ type Specialty = {
+   number: string;
++  method: string;
++  path: string;
+   title: string;
+   description: string;
+   activities: string[];
+@@ -21,6 +24,8 @@ type Specialty = {
+ const SPECIALTIES: Specialty[] = [
+   {
+     number: "01",
++    method: "POST",
++    path: "/full-stack",
+     title: "Desenvolvimento Full Stack",
+     description:
+       "Aplicações web completas, do front-end ao back-end, com foco em experiência do usuário e performance.",
+@@ -35,6 +40,8 @@ const SPECIALTIES: Specialty[] = [
+   },
+   {
+     number: "02",
++    method: "POST",
++    path: "/backend",
+     title: "Backend Development",
+     description:
+       "APIs robustas, seguras e escaláveis, com integração de bancos de dados e serviços de terceiros.",
+@@ -49,6 +56,8 @@ const SPECIALTIES: Specialty[] = [
+   },
+   {
+     number: "03",
++    method: "PUT",
++    path: "/arquitetura",
+     title: "Arquitetura de Software",
+     description:
+       "Projeto de sistemas bem estruturados, de fácil manutenção e preparados para crescer com o negócio.",
+@@ -63,6 +72,8 @@ const SPECIALTIES: Specialty[] = [
+   },
+   {
+     number: "04",
++    method: "PATCH",
++    path: "/seguranca",
+     title: "Segurança da Informação",
+     description:
+       "Proteção de dados, autenticação segura e boas práticas em todas as camadas da aplicação.",
+@@ -77,6 +88,8 @@ const SPECIALTIES: Specialty[] = [
+   },
+   {
+     number: "05",
++    method: "POST",
++    path: "/ia",
+     title: "Inteligência Artificial",
+     description:
+       "Integração de modelos de IA e automações inteligentes em produtos digitais.",
+@@ -91,6 +104,8 @@ const SPECIALTIES: Specialty[] = [
+   },
+   {
+     number: "06",
++    method: "POST",
++    path: "/automacoes",
+     title: "Automação e Integrações",
+     description:
+       "Fluxos automatizados que reduzem trabalho manual e ganham escala com tecnologia.",
+@@ -110,97 +125,62 @@ export default function Specialties() {
+     <section id="especialidades" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+       <div className="mx-auto max-w-7xl">
+         <SectionHeader
+-          title="Especialidades."
+-          subtitle="Áreas de atuação que norteiam cada solução que entrego."
++          route="/servicos"
++          title={<>Serviços como <em className="font-serif italic font-normal text-primary">endpoints.</em></>}
++          subtitle="Áreas de atuação que norteiam cada solução que entrego — cada uma responde como uma rota."
+         />
+ 
+-        {/* Grid uniforme com cards consistentes */}
+-        <div className="grid gap-6 lg:grid-cols-12">
+-          {/* Featured: Full Stack (spans 6 cols) */}
+-          <div className="lg:col-span-6 lg:col-start-1">
+-            <FeaturedSpecialtyCard spec={SPECIALTIES[0]} />
+-          </div>
+-
+-          {/* Outros 5 cards, 2 colunas cada */}
+-          <div className="lg:col-span-6 lg:col-start-7 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+-            {SPECIALTIES.slice(1).map((spec) => (
+-              <SpecialtyCard key={spec.number} spec={spec} />
+-            ))}
+-          </div>
++        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
++          {SPECIALTIES.map((spec, i) => (
++            <Reveal key={spec.number} delay={(i % 3) * 0.08} className="h-full">
++              <EndpointCard spec={spec} />
++            </Reveal>
++          ))}
+         </div>
+       </div>
+     </section>
+   );
+ }
+ 
+-function FeaturedSpecialtyCard({ spec }: { spec: Specialty }) {
++function EndpointCard({ spec }: { spec: Specialty }) {
+   const Icon = spec.icon;
+   return (
+-    <div className="relative rounded-2xl border border-border bg-card p-8 lg:p-12 shadow-xl border-primary/20 overflow-hidden">
+-      <div className="absolute top-0 right-0 p-4 opacity-10">
+-        <Icon className="h-24 w-24 text-primary" />
++    <article className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-glow">
++      <div className="flex items-center justify-between gap-3">
++        <RouteLabel method={spec.method} path={spec.path} />
++        <span className="font-mono text-[11px] text-muted-foreground">{spec.number}</span>
+       </div>
+-      <div className="relative z-10 flex items-start gap-4 mb-6">
+-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+-          <Icon className="h-6 w-6" />
+-        </div>
+-        <div>
+-          <span className="text-[11px] font-mono font-medium text-muted tracking-wider uppercase block mb-1">
+-            {spec.number}
+-          </span>
+-          <h3 className="text-2xl font-bold leading-none tracking-tight">
+-            {spec.title}
+-          </h3>
+-        </div>
++      <div className="mt-6 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
++        <Icon className="h-5 w-5" />
+       </div>
+-      <p className="text-sm text-muted leading-relaxed mb-8 max-w-md">
+-        {spec.description}
+-      </p>
+-      <div className="space-y-3 mb-8">
+-        {spec.activities.map((activity, i) => (
+-          <div key={i} className="flex items-start gap-2">
+-            <span className="flex h-2 w-2 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
+-              •
+-            </span>
+-            <span className="text-sm text-foreground leading-relaxed">
+-              {activity}
+-            </span>
+-          </div>
++      <h3 className="mt-5 font-display text-xl font-bold tracking-tight">{spec.title}</h3>
++      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{spec.description}</p>
++
++      <ul className="mt-5 space-y-2">
++        {spec.activities.map((activity) => (
++          <li key={activity} className="flex items-start gap-2 text-sm text-foreground/90">
++            <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
++            {activity}
++          </li>
+         ))}
+-      </div>
+-      <div className="flex flex-wrap gap-2 pt-6 border-t border-border/50">
++      </ul>
++
++      <pre className="mt-6 overflow-x-auto rounded-xl border border-border bg-background/70 p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
++{`$ curl -X ${spec.method} fonsecae.dev${spec.path}
++→ 201 Created
++{ "status": "ok", "entrega": "${spec.title}" }`}
++      </pre>
++
++      <div className="mt-auto flex flex-wrap gap-2 pt-6">
+         {spec.technologies.map((tech) => (
+           <span
+             key={tech}
+-            className="rounded-full border border-border/50 bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
++            className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+           >
+             {tech}
+           </span>
+         ))}
+       </div>
+-    </div>
++    </article>
+   );
+ }
+-
+-function SpecialtyCard({ spec }: { spec: Specialty }) {
+-  const Icon = spec.icon;
+-  return (
+-    <FeatureCard
+-      title={spec.title}
+-      description={spec.description}
+-      icon={Icon}
+-      className="border-primary/10"
+-    >
+-      {spec.technologies.map((tech) => (
+-        <span
+-          key={tech}
+-          className="mt-4 inline-block rounded-full border border-border/50 bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
+-        >
+-          {tech}
+-        </span>
+-      ))}
+-    </FeatureCard>
+-  );
+-}
+-
+-
+diff --git a/src/components/sections/technologies.tsx b/src/components/sections/technologies.tsx
+index 0987fa0..cbad7e7 100644
+--- a/src/components/sections/technologies.tsx
++++ b/src/components/sections/technologies.tsx
+@@ -62,7 +62,8 @@ export default function Technologies() {
+     <section id="tecnologias" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+       <div className="mx-auto max-w-7xl">
+         <SectionHeader
+-          title="Tecnologias."
++          route="/tecnologias"
++          title={<>Tecnologias<em className="font-serif italic font-normal text-primary">.</em></>}
+           subtitle="Ferramentas que utilizo para entregar qualidade e escala."
+         />
+ 
+@@ -70,7 +71,7 @@ export default function Technologies() {
+           <div className="lg:col-span-4 order-last lg:order-none">
+             <div className="sticky top-24 lg:top-24">
+               <div className="space-y-6">
+-                <div className="rounded-lg border border-border bg-card p-6">
++                <div className="rounded-3xl border border-border bg-card p-6">
+                   <h3 className="text-lg font-semibold mb-4">Stack completa</h3>
+                   <ul className="space-y-3">
+                     {[
+@@ -92,7 +93,7 @@ export default function Technologies() {
+                     ))}
+                   </ul>
+                 </div>
+-                <div className="rounded-lg border border-border bg-card p-6">
++                <div className="rounded-3xl border border-border bg-card p-6">
+                   <h3 className="text-lg font-semibold mb-4">Abordagem</h3>
+                   <p className="text-sm text-muted leading-relaxed">
+                     Sem níveis de domínio inventados. Cada tecnologia listada
+diff --git a/src/components/ui/button.tsx b/src/components/ui/button.tsx
+index 46ae704..cc058b2 100644
+--- a/src/components/ui/button.tsx
++++ b/src/components/ui/button.tsx
+@@ -35,7 +35,7 @@ export function Button({
+   };
+ 
+   const className_ = cn(
+-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
++    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+     variants[variant],
+     sizes[size],
+     className,
+diff --git a/src/components/ui/feature-card.tsx b/src/components/ui/feature-card.tsx
+index 7bf79b3..3ab455e 100644
+--- a/src/components/ui/feature-card.tsx
++++ b/src/components/ui/feature-card.tsx
+@@ -23,16 +23,20 @@ export function FeatureCard({
+ }: FeatureCardProps) {
+   return (
+     <motion.div
++      initial={{ opacity: 0, y: 24 }}
++      whileInView={{ opacity: 1, y: 0 }}
++      viewport={{ once: true, margin: "-60px" }}
++      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+       whileHover={hoverLift ? { y: -6 } : undefined}
+       className={cn(
+-        "relative rounded-xl border border-border bg-card p-6 transition-all duration-300 group",
++        "group relative h-full rounded-3xl border border-border bg-card p-6 transition-colors duration-300 hover:border-primary/40",
+         className,
+       )}
+     >
+       <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-6 group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
+         <Icon />
+       </div>
+-      <h3 className="text-lg font-semibold leading-none tracking-tight mb-3">
++      <h3 className="font-display text-lg font-bold leading-tight tracking-tight mb-3">
+         {title}
+       </h3>
+       <p className="text-sm text-muted leading-relaxed mb-6">
+diff --git a/src/components/ui/reveal.tsx b/src/components/ui/reveal.tsx
+new file mode 100644
+index 0000000..5fa8171
+--- /dev/null
++++ b/src/components/ui/reveal.tsx
+@@ -0,0 +1,28 @@
++"use client";
++
++import { motion, useReducedMotion } from "framer-motion";
++import type { ReactNode } from "react";
++
++/** Reveal leve ao entrar na tela — só anima quando aparece. */
++export function Reveal({
++  children,
++  delay = 0,
++  className,
++}: {
++  children: ReactNode;
++  delay?: number;
++  className?: string;
++}) {
++  const reduce = useReducedMotion();
++  return (
++    <motion.div
++      className={className}
++      initial={reduce ? false : { opacity: 0, y: 28 }}
++      whileInView={{ opacity: 1, y: 0 }}
++      viewport={{ once: true, margin: "-80px" }}
++      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
++    >
++      {children}
++    </motion.div>
++  );
++}
+diff --git a/src/components/ui/route-label.tsx b/src/components/ui/route-label.tsx
+new file mode 100644
+index 0000000..7b2e5de
+--- /dev/null
++++ b/src/components/ui/route-label.tsx
+@@ -0,0 +1,47 @@
++import { cn } from "@/lib/utils";
++
++const METHOD_STYLES: Record<string, string> = {
++  GET: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
++  POST: "bg-primary/15 text-primary",
++  PUT: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
++  PATCH: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
++  DELETE: "bg-destructive/15 text-destructive",
++};
++
++/** Rótulo mono no conceito "portfólio como API": GET /rota → 200 OK */
++export function RouteLabel({
++  method = "GET",
++  path,
++  status,
++  className,
++}: {
++  method?: string;
++  path: string;
++  status?: string;
++  className?: string;
++}) {
++  return (
++    <span
++      className={cn(
++        "inline-flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium tracking-wider",
++        className
++      )}
++    >
++      <span
++        className={cn(
++          "rounded-md px-2 py-0.5 font-bold",
++          METHOD_STYLES[method] ?? METHOD_STYLES.GET
++        )}
++      >
++        {method}
++      </span>
++      <span className="text-muted-foreground">{path}</span>
++      {status && (
++        <>
++          <span aria-hidden="true" className="text-muted-foreground">→</span>
++          <span className="text-emerald-600 dark:text-emerald-400">{status}</span>
++        </>
++      )}
++    </span>
++  );
++}
+diff --git a/src/components/ui/section-header.tsx b/src/components/ui/section-header.tsx
+index d2aec4d..7db49d7 100644
+--- a/src/components/ui/section-header.tsx
++++ b/src/components/ui/section-header.tsx
+@@ -1,34 +1,32 @@
+ import * as React from "react";
++import { RouteLabel } from "@/components/ui/route-label";
++import { Reveal } from "@/components/ui/reveal";
+ 
+ interface SectionHeaderProps {
+-  title: string;
++  title: React.ReactNode;
+   subtitle?: string;
+-  titleClass?: string;
+-  subtitleClass?: string;
+-  center?: boolean;
++  /** Rota da seção no conceito API, ex.: "/servicos" */
++  route?: string;
++  method?: string;
+ }
+ 
+ export function SectionHeader({
+   title,
+   subtitle,
+-  titleClass,
+-  subtitleClass,
+-  center = true,
++  route,
++  method = "GET",
+ }: SectionHeaderProps) {
+-  const wrapperClass = `mb-12 text-center ${center ? "mx-auto" : ""} ${titleClass ?? ""}`;
+-  const titleClassName = `text-4xl lg:text-[48px] font-black leading-[1.02] tracking-tight mb-4 ${subtitle ? "" : "mb-0"} ${titleClass ?? ""}`;
+-  const subtitleClassName = `text-lg text-muted max-w-2xl mx-auto ${subtitleClass ?? ""}`;
+-
+   return (
+-    <div className={wrapperClass}>
+-      <h2 className={titleClassName}>
++    <Reveal className="mb-14">
++      {route && <RouteLabel method={method} path={route} status="200 OK" className="mb-5" />}
++      <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-balance lg:text-6xl">
+         {title}
+       </h2>
+       {subtitle && (
+-        <p className={subtitleClassName}>
++        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+           {subtitle}
+         </p>
+       )}
+-    </div>
++    </Reveal>
+   );
+-}
+\ No newline at end of file
++}
+diff --git a/tailwind.config.ts b/tailwind.config.ts
+index e974384..56df052 100644
+--- a/tailwind.config.ts
++++ b/tailwind.config.ts
+@@ -35,8 +35,10 @@ module.exports = {
+         sm: "calc(var(--radius) - 4px)",
+       },
+       fontFamily: {
+-        sans: ["var(--font-sans)"],
+-        mono: ["var(--font-mono)"],
++        sans: ["var(--font-grotesk)", "system-ui", "sans-serif"],
++        display: ["var(--font-grotesk)", "system-ui", "sans-serif"],
++        serif: ["var(--font-serif-display)", "Georgia", "serif"],
++        mono: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
+       },
+       spacing: {
+         1: "var(--space-1)",
+@@ -69,6 +71,8 @@ module.exports = {
+         "fade-in": "fadeIn 0.4s ease-out forwards",
+         "slide-up": "slideUp 0.5s ease-out forwards",
+         "fade-in-up": "fadeInUp var(--transition-base) ease-out forwards",
++        marquee: "marquee 32s linear infinite",
++        "spin-slow": "spin 14s linear infinite",
+       },
+       keyframes: {
+         fadeIn: {
+@@ -83,6 +87,10 @@ module.exports = {
+           "0%": { opacity: "0", transform: "translateY(20px)" },
+           "100%": { opacity: "1", transform: "translateY(0)" },
+         },
++        marquee: {
++          "0%": { transform: "translateX(0)" },
++          "100%": { transform: "translateX(-50%)" },
++        },
+       },
+     },
+   },

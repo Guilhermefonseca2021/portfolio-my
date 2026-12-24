@@ -46,8 +46,9 @@ export default function Process() {
     <section id="processo" className="relative px-6 py-24 lg:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          title="Processo de desenvolvimento."
-          subtitle="Cada projeto segue um método estruturado para garantir qualidade, previsibilidade e entregas consistentes."
+          route="/processo"
+          title={<>Processo de <em className="font-serif italic font-normal text-primary">desenvolvimento.</em></>}
+          subtitle="Cada projeto segue um método estruturado para garantir qualidade, previsibilidade e entregas consistentes — do request ao deploy."
         />
 
         <div className="relative">

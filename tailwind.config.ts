@@ -35,8 +35,10 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        mono: ["var(--font-mono)"],
+        sans: ["var(--font-grotesk)", "system-ui", "sans-serif"],
+        display: ["var(--font-grotesk)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif-display)", "Georgia", "serif"],
+        mono: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
       },
       spacing: {
         1: "var(--space-1)",
@@ -69,6 +71,8 @@ module.exports = {
         "fade-in": "fadeIn 0.4s ease-out forwards",
         "slide-up": "slideUp 0.5s ease-out forwards",
         "fade-in-up": "fadeInUp var(--transition-base) ease-out forwards",
+        marquee: "marquee 32s linear infinite",
+        "spin-slow": "spin 14s linear infinite",
       },
       keyframes: {
         fadeIn: {
@@ -82,6 +86,10 @@ module.exports = {
         fadeInUp: {
           "0%": { opacity: "0", transform: "translateY(20px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
         },
       },
     },
