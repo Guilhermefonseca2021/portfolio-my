@@ -6,9 +6,12 @@ import {
   Brain,
   Zap,
 } from "lucide-react";
+import Image from "next/image";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
 import { RouteLabel } from "@/components/ui/route-label";
+import { SpotlightCard } from "@/components/ui/floating-elements";
+import guilhermeCima from "@/_public/guilherme-cima.png";
 
 type Specialty = {
   number: string;
@@ -122,13 +125,32 @@ const SPECIALTIES: Specialty[] = [
 
 export default function Specialties() {
   return (
-    <section id="especialidades" className="relative px-6 py-24 lg:py-32 overflow-hidden">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeader
-          route="/servicos"
-          title={<>Serviços como <em className="font-serif italic font-normal text-primary">endpoints.</em></>}
-          subtitle="Áreas de atuação que norteiam cada solução que entrego — cada uma responde como uma rota."
-        />
+    <section id="especialidades" className="relative px-6 py-20 lg:py-28 overflow-hidden">
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="grid items-end gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <SectionHeader
+              route="/servicos"
+              title={<>Serviços como <em className="font-serif italic font-normal text-primary">endpoints.</em></>}
+              subtitle="Áreas de atuação que norteiam cada solução que entrego — cada uma responde como uma rota."
+            />
+          </div>
+          {/* Ele visto de cima: PNG transparente na aparência
+              original, alinhado à coluna do grid, sem glow atrás
+              e sem sombra colorida */}
+          <Reveal
+            delay={0.15}
+            className="pointer-events-none relative mx-auto w-56 shrink-0 select-none sm:w-64 lg:col-span-4 lg:mx-0 lg:mb-14 lg:w-full lg:max-w-[300px] lg:justify-self-end"
+          >
+            <Image
+              src={guilhermeCima}
+              alt="Guilherme visto de cima segurando um notebook, camiseta roxa"
+              sizes="(max-width: 1024px) 256px, 300px"
+              quality={90}
+              className="top-person-fade relative w-full"
+            />
+          </Reveal>
+        </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {SPECIALTIES.map((spec, i) => (
@@ -145,7 +167,8 @@ export default function Specialties() {
 function EndpointCard({ spec }: { spec: Specialty }) {
   const Icon = spec.icon;
   return (
-    <article className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-glow">
+    <SpotlightCard className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40">
+      <div className="relative z-10 flex flex-1 flex-col">
       <div className="flex items-center justify-between gap-3">
         <RouteLabel method={spec.method} path={spec.path} />
         <span className="font-mono text-[11px] text-muted-foreground">{spec.number}</span>
@@ -181,6 +204,7 @@ function EndpointCard({ spec }: { spec: Specialty }) {
           </span>
         ))}
       </div>
-    </article>
+      </div>
+    </SpotlightCard>
   );
 }

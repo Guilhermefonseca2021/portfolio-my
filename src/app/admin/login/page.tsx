@@ -6,6 +6,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/input";
+import { BrandMark } from "@/components/ui/brand-mark";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,15 +40,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-6">
+    <div className="flex min-h-screen items-center justify-center px-6 py-16">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-5 rounded-xl border border-border bg-card p-8"
+        className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-card p-8 shadow-md"
       >
         <div className="text-center">
-          <span className="font-mono font-bold text-lg tracking-tight">
-            fonsecae.dev
-          </span>
+          <BrandMark className="mx-auto h-12 w-12" />
+          <p className="mt-3 font-mono text-lg font-bold tracking-tight">
+            fonsecae<span className="text-primary">.dev</span>
+          </p>
           <h2 className="mt-2 text-2xl font-bold">Acesso administrativo</h2>
           <p className="text-sm text-muted-foreground">
             Entrar no painel de administração

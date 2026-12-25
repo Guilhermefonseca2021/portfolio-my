@@ -6,7 +6,7 @@ import {
   Shield,
 } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
-import { FeatureCard } from "@/components/ui/feature-card";
+import { Reveal } from "@/components/ui/reveal";
 
 type TechCategory = {
   title: string;
@@ -59,73 +59,40 @@ const CATEGORIES: TechCategory[] = [
 
 export default function Technologies() {
   return (
-    <section id="tecnologias" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+    <section id="tecnologias" className="relative px-6 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           route="/tecnologias"
           title={<>Tecnologias<em className="font-serif italic font-normal text-primary">.</em></>}
-          subtitle="Ferramentas que utilizo para entregar qualidade e escala."
+          subtitle="Ferramentas que utilizo para entregar qualidade e escala. Sem níveis de domínio inventados — cada tecnologia listada é parte ativa do meu trabalho diário."
         />
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4 order-last lg:order-none">
-            <div className="sticky top-24 lg:top-24">
-              <div className="space-y-6">
-                <div className="rounded-3xl border border-border bg-card p-6">
-                  <h3 className="text-lg font-semibold mb-4">Stack completa</h3>
-                  <ul className="space-y-3">
-                    {[
-                      "Frontend · React, Next.js, TypeScript, Tailwind",
-                      "Backend · Node.js, Java, APIs REST",
-                      "Banco · PostgreSQL, Supabase",
-                      "Infra · Docker, Git, GitHub, Vercel",
-                      "Outras · Segurança, IA, Automações",
-                    ].map((item, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 text-sm text-muted leading-relaxed"
-                      >
-                        <span className="flex h-2 w-2 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
-                          •
-                        </span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+        <div className="border-t border-border">
+          {CATEGORIES.map((category, i) => (
+            <Reveal key={category.title} delay={i * 0.05}>
+              <div className="grid gap-4 border-b border-border py-8 md:grid-cols-12 md:items-baseline md:gap-8">
+                <div className="flex items-center gap-3 md:col-span-3">
+                  <category.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <h3 className="font-display text-xl font-bold tracking-tight">
+                    {category.title}
+                  </h3>
                 </div>
-                <div className="rounded-3xl border border-border bg-card p-6">
-                  <h3 className="text-lg font-semibold mb-4">Abordagem</h3>
-                  <p className="text-sm text-muted leading-relaxed">
-                    Sem níveis de domínio inventados. Cada tecnologia listada
-                    é parte ativa do meu trabalho diário.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-8 grid gap-6 lg:grid-cols-3">
-            {CATEGORIES.map((category) => (
-              <FeatureCard
-                key={category.title}
-                title={category.title}
-                description={category.description}
-                icon={category.icon}
-                className="group relative overflow-hidden"
-              >
-                <div className="mt-4 flex flex-wrap gap-2">
+                <p className="max-w-md text-sm leading-relaxed text-muted-foreground md:col-span-4">
+                  {category.description}
+                </p>
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 md:col-span-5 md:justify-end">
                   {category.technologies.map((tech) => (
-                    <span
+                    <li
                       key={tech}
-                      className="rounded-full border border-border/50 bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
+                      className="font-mono text-xs tracking-wide text-foreground/85"
                     >
                       {tech}
-                    </span>
+                    </li>
                   ))}
-                </div>
-              </FeatureCard>
-            ))}
-          </div>
+                </ul>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

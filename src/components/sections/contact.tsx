@@ -2,26 +2,29 @@
 
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Mail, Smartphone, Github, Linkedin, Send } from "lucide-react";
+import { Mail, Github, Linkedin, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/input";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/utils";
+import { WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from "@/lib/contact";
+import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { RouteLabel } from "@/components/ui/route-label";
 
 const CONTACT_ITEMS = [
+  {
+    label: "WhatsApp",
+    value: WHATSAPP_NUMBER_DISPLAY,
+    href: WHATSAPP_URL,
+    icon: WhatsAppIcon,
+  },
   {
     label: "E-mail",
     value: "contato@fonsecae.dev",
     href: "mailto:contato@fonsecae.dev",
     icon: Mail,
-  },
-  {
-    label: "WhatsApp",
-    value: "(83) 99812-9695",
-    href: "https://wa.me/5583998129695",
-    icon: Smartphone,
   },
   {
     label: "GitHub",
@@ -37,26 +40,48 @@ const CONTACT_ITEMS = [
   },
 ] as const;
 
+const PROJECT_TYPES = [
+  "Site profissional",
+  "Landing page",
+  "Sistema / aplicação web",
+  "Automação / integração",
+  "Outro projeto",
+] as const;
+
+const EMPTY_FORM = {
+  name: "",
+  contact: "",
+  projectType: "",
+  message: "",
+  website: "", // honeypot anti-spam: humano não vê nem preenche
+};
+
 export default function Contact() {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
-    if (!formData.name.trim()) newErrors.name = "Nome é obrigatório.";
-    if (!formData.email.trim()) newErrors.email = "E-mail é obrigatório.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "E-mail inválido.";
+    if (formData.name.trim().length < 2) {
+      newErrors.name = "Informe seu nome.";
     }
-    if (!formData.subject.trim()) newErrors.subject = "Assunto é obrigatório.";
-    if (!formData.message.trim()) newErrors.message = "Mensagem é obrigatória.";
+    const contact = formData.contact.trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    const isWhatsApp = contact.replace(/\D/g, "").length >= 10;
+    if (!contact) {
+      newErrors.contact = "Informe seu e-mail ou WhatsApp.";
+    } else if (!isEmail && !isWhatsApp) {
+      newErrors.contact = "Informe um e-mail válido ou um WhatsApp com DDD.";
+    }
+    if (!formData.projectType) {
+      newErrors.projectType = "Selecione o tipo de projeto.";
+    }
+    if (formData.message.trim().length < 10) {
+      newErrors.message = "Conte um pouco mais sobre o projeto (mín. 10 caracteres).";
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -65,23 +90,57 @@ export default function Contact() {
     e.preventDefault();
     if (!validate()) return;
 
+    // Bot preencheu o campo invisível: finge sucesso e não salva nada.
+    if (formData.website) {
+      setStatus("success");
+      setFormData(EMPTY_FORM);
+      return;
+    }
+
     setSaving(true);
     setStatus("idle");
+    setErrorMessage("");
 
     try {
-      // Simulate form submission - in production, this would call an API
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (
+        !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+        !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      ) {
+        throw new Error("supabase-env-missing");
+      }
 
-      const mailto = `mailto:contato@fonsecae.dev?subject=${encodeURIComponent(
-        formData.subject
-      )}&body=${encodeURIComponent(
-        `Nome: ${formData.name}\nE-mail: ${formData.email}\n\n${formData.message}`
-      )}`;
-      window.location.href = mailto;
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.from("contact_leads").insert({
+        name: formData.name.trim(),
+        contact: formData.contact.trim(),
+        project_type: formData.projectType,
+        message: formData.message.trim(),
+        source: "portfolio",
+      });
+
+      if (error) throw error;
 
       setStatus("success");
-      setFormData({ name: "", email: "", subject: "", message: "" });
-    } catch {
+      setFormData(EMPTY_FORM);
+    } catch (err) {
+      // Tabela ainda não criada em produção (migration não rodada):
+      // erro claro pro visitante, sem quebrar a página.
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? String((err as { code?: unknown }).code ?? "")
+          : "";
+      const message = err instanceof Error ? err.message : "";
+      const tableMissing =
+        code === "42P01" ||
+        code === "PGRST205" ||
+        message.includes("contact_leads") ||
+        message === "supabase-env-missing";
+
+      setErrorMessage(
+        tableMissing
+          ? "O formulário ainda está sendo ativado por aqui. Pra não esperar, chama direto no WhatsApp que eu respondo por lá."
+          : "Não consegui salvar sua mensagem agora. Tenta de novo em instantes ou chama direto no WhatsApp."
+      );
       setStatus("error");
     } finally {
       setSaving(false);
@@ -89,9 +148,9 @@ export default function Contact() {
   };
 
   return (
-    <section id="contato" className="relative px-6 py-24 lg:py-32 overflow-hidden">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid lg:grid-cols-12 gap-16">
+    <section id="contato" className="relative px-6 py-20 lg:py-28 overflow-hidden">
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left: Contact info */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-6">
@@ -107,7 +166,7 @@ export default function Contact() {
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="border-t border-border">
               {CONTACT_ITEMS.map((item) => {
                 const external = item.href.startsWith("http");
                 return (
@@ -116,9 +175,9 @@ export default function Contact() {
                     href={item.href}
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
-                    className="flex items-center gap-4 rounded-3xl border border-border bg-background p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5"
+                    className="group flex items-center gap-4 border-b border-border py-5 transition-colors hover:text-primary"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <item.icon />
                     </div>
                     <div>
@@ -133,40 +192,56 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Right: Contact form */}
+          {/* Right: Contact form — salva no Supabase (contact_leads) */}
           <div className="lg:col-span-7">
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-3xl border border-border bg-card p-8 shadow-xl lg:p-10"
+              className="rounded-2xl border border-border bg-card p-6 shadow-md sm:p-8 lg:p-10"
             >
               <div className="space-y-6">
                 {status === "success" && (
-                  <div className="rounded-lg border border-primary/50 bg-primary/10 p-4 text-primary text-sm">
-                    Mensagem enviada com sucesso! Entrarei em contato em breve.
+                  <div
+                    role="status"
+                    className="rounded-lg border border-primary/50 bg-primary/10 p-4 text-primary text-sm"
+                  >
+                    Mensagem recebida com sucesso! Entrarei em contato pelo
+                    e-mail ou WhatsApp que você informou.
                   </div>
                 )}
                 {status === "error" && (
-                  <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive text-sm">
-                    Erro ao enviar a mensagem. Tente novamente ou use o e-mail
-                    diretamente.
+                  <div
+                    role="alert"
+                    className="space-y-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive text-sm"
+                  >
+                    <p>{errorMessage}</p>
+                    <a
+                      href={WHATSAPP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-4 py-2 text-sm font-semibold text-[#06281a] transition-all duration-200 hover:brightness-110 active:scale-95"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                      Chamar no WhatsApp {WHATSAPP_NUMBER_DISPLAY}
+                    </a>
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Nome completo</Label>
                       <Input
                         id="name"
                         type="text"
+                        autoComplete="name"
                         value={formData.name}
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, name: e.target.value }))
                         }
-                        placeholder="Guilherme Fonseca"
+                        placeholder="Seu nome"
                         className={cn(
                           "input-base",
                           errors.name && "border-destructive focus:ring-destructive"
@@ -177,46 +252,59 @@ export default function Contact() {
                       )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="email">E-mail</Label>
+                      <Label htmlFor="contact">E-mail ou WhatsApp</Label>
                       <Input
-                        id="email"
-                        type="email"
-                        value={formData.email}
+                        id="contact"
+                        type="text"
+                        autoComplete="email"
+                        value={formData.contact}
                         onChange={(e) =>
-                          setFormData((prev) => ({ ...prev, email: e.target.value }))
+                          setFormData((prev) => ({
+                            ...prev,
+                            contact: e.target.value,
+                          }))
                         }
-                        placeholder="seu@email.com"
+                        placeholder="seu@email.com ou (83) 99999-9999"
                         className={cn(
                           "input-base",
-                          errors.email && "border-destructive focus:ring-destructive"
+                          errors.contact && "border-destructive focus:ring-destructive"
                         )}
                       />
-                      {errors.email && (
-                        <p className="text-xs text-destructive">{errors.email}</p>
+                      {errors.contact && (
+                        <p className="text-xs text-destructive">{errors.contact}</p>
                       )}
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="subject">Assunto</Label>
-                    <Input
-                      id="subject"
-                      type="text"
-                      value={formData.subject}
+                    <Label htmlFor="projectType">Tipo de projeto / serviço</Label>
+                    <select
+                      id="projectType"
+                      value={formData.projectType}
                       onChange={(e) =>
                         setFormData((prev) => ({
                           ...prev,
-                          subject: e.target.value,
+                          projectType: e.target.value,
                         }))
                       }
-                      placeholder="Consulta sobre projeto"
                       className={cn(
-                        "input-base",
-                        errors.subject && "border-destructive focus:ring-destructive"
+                        "input-base appearance-none",
+                        !formData.projectType && "text-muted",
+                        errors.projectType &&
+                          "border-destructive focus:ring-destructive"
                       )}
-                    />
-                    {errors.subject && (
-                      <p className="text-xs text-destructive">{errors.subject}</p>
+                    >
+                      <option value="" disabled>
+                        Selecione o que você precisa
+                      </option>
+                      {PROJECT_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.projectType && (
+                      <p className="text-xs text-destructive">{errors.projectType}</p>
                     )}
                   </div>
 
@@ -242,6 +330,24 @@ export default function Contact() {
                     )}
                   </div>
 
+                  {/* Honeypot anti-spam (invisível pra humanos) */}
+                  <div aria-hidden="true" className="hidden">
+                    <label htmlFor="website">Não preencha este campo</label>
+                    <input
+                      id="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formData.website}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          website: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+
                   <div className="overflow-hidden rounded-2xl border border-border bg-background/70">
                     <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
                       <span className="font-mono text-[11px] text-muted-foreground">request.json</span>
@@ -253,10 +359,10 @@ export default function Contact() {
                     >
 {`{
   "nome": ${JSON.stringify(formData.name)},
-  "email": ${JSON.stringify(formData.email)},
-  "assunto": ${JSON.stringify(formData.subject)},
+  "contato": ${JSON.stringify(formData.contact)},
+  "tipo_projeto": ${JSON.stringify(formData.projectType)},
   "mensagem": ${JSON.stringify(formData.message)},
-  "status": ${JSON.stringify(saving ? "enviando…" : status === "success" ? "201 Created" : status === "error" ? "500 — tente o e-mail direto" : "aguardando envio")}
+  "status": ${JSON.stringify(saving ? "enviando…" : status === "success" ? "201 Created" : status === "error" ? "erro — chama no WhatsApp" : "aguardando envio")}
 }`}
                     </pre>
                   </div>
@@ -265,7 +371,7 @@ export default function Contact() {
                     type="submit"
                     size="lg"
                     disabled={saving}
-                    className="w-full flex items-center justify-center gap-2 shadow-glow"
+                    className="w-full flex items-center justify-center gap-2"
                   >
                     {saving ? (
                       <>
@@ -279,6 +385,9 @@ export default function Contact() {
                       </>
                     )}
                   </Button>
+                  <p className="text-center font-mono text-[11px] tracking-wider text-muted-foreground">
+                    {"// sua mensagem fica salva e eu retorno pelo contato informado"}
+                  </p>
                 </form>
               </div>
             </motion.div>
@@ -288,5 +397,3 @@ export default function Contact() {
     </section>
   );
 }
-
-

@@ -19,7 +19,7 @@ export function ThemeToggle() {
       size="sm"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       aria-label="Alternar tema"
-      className="h-9 w-9 rounded-full p-0"
+      className="h-9 w-9 shrink-0 rounded-full p-0 text-foreground"
     >
       <span className="sr-only">
         {theme === "dark" ? "Alternar para tema claro" : "Alternar para tema escuro"}

@@ -19,12 +19,12 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     default:
-      "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-glow-primary active:scale-95",
+      "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95",
     destructive:
       "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-95",
     outline:
-      "border border-input bg-background hover:bg-secondary/10 hover:text-accent-foreground active:scale-95",
-    ghost: "hover:bg-accent/10 hover:text-accent-foreground active:scale-95",
+      "border border-input bg-background hover:bg-foreground/5 hover:text-foreground hover:border-foreground/30 active:scale-95",
+    ghost: "hover:bg-foreground/10 hover:text-foreground active:scale-95",
     link: "text-primary underline-offset-4 hover:underline",
   };
 

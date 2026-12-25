@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
-import { ThemeBackgroundSync } from "@/components/layout/theme-background-sync";
 import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 
 const grotesk = Space_Grotesk({
@@ -45,6 +44,10 @@ export const metadata: Metadata = {
   description:
     "Guilherme Fonseca — Engenheiro de Software e Designer especializado na criação de soluções digitais modernas, sistemas, aplicações web e automações.",
   metadataBase: new URL(getSiteUrl()),
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -61,6 +64,10 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#050615",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -70,7 +77,6 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${grotesk.variable} ${serifDisplay.variable} ${jetbrainsMono.variable} font-sans`} suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <ThemeBackgroundSync />
           {children}
         </ThemeProvider>
       </body>

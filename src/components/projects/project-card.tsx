@@ -9,64 +9,75 @@ export function ProjectCard({ project }: { project: ProjectRow }) {
   const cover = toImageSrc(project.cover_image);
 
   return (
-    <article
-      className="group rounded-xl border border-border bg-card overflow-hidden transition-colors hover:border-primary/50"
-    >
-      <div className="relative h-48 overflow-hidden">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40">
+      {/* Capa real em moldura discreta, proporção consistente */}
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-muted/20">
         {cover ? (
           <Image
             src={cover}
             alt={project.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            priority
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="h-full flex items-center justify-center border-border bg-muted">
-            <span className="text-xs text-muted-foreground">Sem capa</span>
+          <div className="flex h-full items-center justify-center">
+            <span className="font-mono text-xs text-muted-foreground">
+              Sem capa
+            </span>
           </div>
         )}
         {project.featured && (
-          <span className="absolute top-2 left-2 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-semibold">
+          <span className="absolute left-4 top-4 rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-[10px] font-medium text-foreground">
             Destaque
           </span>
         )}
       </div>
-      <div className="p-5">
-        <div className="flex items-center gap-2 mb-2">
-          <Badge variant="outline" className="text-xs">
+      <div className="flex flex-1 flex-col p-6">
+        <div className="mb-3 flex items-center gap-2">
+          <Badge variant="outline" className="text-[10px]">
             {project.category ?? "Sem categoria"}
           </Badge>
           {project.status === "published" && (
-            <Badge variant="secondary" className="text-xs">
-              Publicado
-            </Badge>
+            <span
+              aria-label="Publicado"
+              className="h-2 w-2 rounded-full bg-emerald-500"
+            />
           )}
         </div>
-        <Link
-          href={`/projetos/${project.slug}`}
-          className="text-xl font-semibold group-hover:text-primary transition-colors"
-        >
-          {project.title}
-        </Link>
+        <h2 className="font-display text-xl font-bold leading-tight tracking-tight">
+          <Link
+            href={`/projects/${project.slug}`}
+            className="transition-colors group-hover:text-primary"
+          >
+            {project.title}
+          </Link>
+        </h2>
         {project.short_description && (
-          <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
             {project.short_description}
           </p>
         )}
         {technologies.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mb-5 mt-4 flex flex-wrap gap-2">
             {technologies.map((tech) => (
               <span
                 key={tech}
-                className="rounded-full border border-border/50 bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
+                className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground"
               >
                 {tech}
               </span>
             ))}
           </div>
         )}
+        <div className="mt-auto border-t border-border/60 pt-4">
+          <Link
+            href={`/projects/${project.slug}`}
+            className="text-sm font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            Ver projeto →
+          </Link>
+        </div>
       </div>
     </article>
   );

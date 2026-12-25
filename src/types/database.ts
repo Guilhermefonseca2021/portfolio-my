@@ -99,6 +99,38 @@ export type Database = {
           created_at?: string;
         };
       };
+      contact_leads: {
+        Row: {
+          id: string;
+          name: string;
+          contact: string;
+          project_type: string;
+          message: string;
+          status: string;
+          source: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          contact: string;
+          project_type: string;
+          message: string;
+          status?: string;
+          source?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          contact?: string;
+          project_type?: string;
+          message?: string;
+          status?: string;
+          source?: string;
+          created_at?: string;
+        };
+      };
     };
     Views: {
       [_ in never]: never;

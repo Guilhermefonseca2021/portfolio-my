@@ -9,7 +9,7 @@ import {
   Link,
 } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
-import { FeatureCard } from "@/components/ui/feature-card";
+import { Reveal } from "@/components/ui/reveal";
 
 const DIFFERENTIALS = [
   {
@@ -64,7 +64,7 @@ const DIFFERENTIALS = [
 
 export default function TechnicalDifferentials() {
   return (
-    <section id="diferenciais" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+    <section id="diferenciais" className="relative px-6 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           route="/diferenciais"
@@ -72,14 +72,21 @@ export default function TechnicalDifferentials() {
           subtitle="Princípios que norteiam cada projeto que entrego."
         />
 
-        <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {DIFFERENTIALS.map((diff) => (
-            <FeatureCard
-              key={diff.title}
-              title={diff.title}
-              description={diff.description}
-              icon={diff.icon}
-            />
+        <div className="grid gap-x-16 md:grid-cols-2">
+          {DIFFERENTIALS.map((diff, i) => (
+            <Reveal key={diff.title} delay={(i % 2) * 0.05}>
+              <div className="flex gap-5 border-t border-border py-7">
+                <diff.icon className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <h3 className="font-display text-lg font-bold tracking-tight">
+                    {diff.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+                    {diff.description}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>

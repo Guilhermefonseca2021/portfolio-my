@@ -8,19 +8,19 @@
        BRAND PALETTE — Dark (Default)
        Preto fosco + Azul escuro profundo + Branco spotlight
        ============================================ */
-    --background: 8 10 16;
+    --background: 5 6 21;
     --foreground: 245 246 250;
 
-    --card: 12 15 22;
+    --card: 10 11 30;
     --card-foreground: 245 246 250;
 
-    --popover: 12 15 22;
+    --popover: 10 11 30;
     --popover-foreground: 245 246 250;
 
-    --primary: 30 58 238;
+    --primary: 139 61 255;
     --primary-foreground: 255 255 255;
 
-    --primary-glow: 59 130 246;
+    --primary-glow: 79 124 255;
     --primary-glow-foreground: 255 255 255;
 
     --secondary: 212 216 230;
@@ -29,16 +29,16 @@
     --muted: 71 85 105;
     --muted-foreground: 148 163 184;
 
-    --accent: 30 58 238;
+    --accent: 37 99 235;
     --accent-foreground: 255 255 255;
 
     --destructive: 239 68 68;
     --destructive-foreground: 255 255 255;
 
-    --border: 255 255 255 / 0.10;
+    --border: 255 255 255 / 0.08;
     --border-strong: 255 255 255 / 0.20;
     --input: 255 255 255 / 0.10;
-    --ring: 30 58 238;
+    --ring: 139 61 255;
 
     --radius: 0.875rem;
 
@@ -77,8 +77,8 @@
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.3);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.3);
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.3);
-    --shadow-glow: 0 0 60px rgb(30 58 238 / 0.15);
-    --shadow-glow-primary: 0 0 40px rgb(30 58 238 / 0.25);
+    --shadow-glow: 0 12px 32px rgb(0 0 0 / 0.28);
+    --shadow-glow-primary: 0 8px 24px rgb(0 0 0 / 0.24);
 
     /* Transitions — eased */
     --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -93,7 +93,7 @@
        Branco puro + Azul escuro profundo (sem tons quentes)
        ============================================ */
     --background: 250 251 253;      /* Off-white gelado, sem amarelo */
-    --foreground: 15 23 42;         /* Azul-escarro quase preto */
+    --foreground: 10 11 30;         /* Azul-escarro quase preto */
 
     --card: 255 255 255;
     --card-foreground: 15 23 42;
@@ -101,10 +101,10 @@
     --popover: 255 255 255;
     --popover-foreground: 15 23 42;
 
-    --primary: 30 58 238;
+    --primary: 109 40 217;
     --primary-foreground: 255 255 255;
 
-    --primary-glow: 59 130 246;
+    --primary-glow: 79 124 255;
     --primary-glow-foreground: 255 255 255;
 
     --secondary: 15 23 42;
@@ -113,7 +113,7 @@
     --muted: 148 163 184;
     --muted-foreground: 94 114 140;
 
-    --accent: 30 58 238;
+    --accent: 37 99 235;
     --accent-foreground: 255 255 255;
 
     --destructive: 239 68 68;
@@ -122,15 +122,15 @@
     --border: 226 232 240;
     --border-strong: 203 213 225;
     --input: 226 232 240;
-    --ring: 30 58 238;
+    --ring: 109 40 217;
 
     /* Shadows - light theme (frios, sem tons quentes) */
     --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
     --shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.08);
     --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.08);
     --shadow-xl: 0 20px 25px -5px rgb(15 23 42 / 0.08), 0 8px 10px -6px rgb(15 23 42 / 0.06);
-    --shadow-glow: 0 0 60px rgb(30 58 238 / 0.06);
-    --shadow-glow-primary: 0 0 40px rgb(30 58 238 / 0.1);
+    --shadow-glow: 0 12px 32px rgb(0 0 0 / 0.28);
+    --shadow-glow-primary: 0 8px 24px rgb(0 0 0 / 0.24);
   }
 
   * {
@@ -180,29 +180,6 @@
     color: rgb(var(--foreground));
   }
 
-  /* ============================================
-     SVG BACKGROUNDS — Dark
-     ============================================ */
-  body.dark-bg-svg {
-    background-image:
-      radial-gradient(circle at 50% 50%, rgb(var(--primary) / 0.08) 0%, transparent 50%),
-      radial-gradient(circle at 20% 30%, rgb(var(--primary-glow) / 0.06) 0%, transparent 40%),
-      radial-gradient(circle at 80% 70%, rgb(var(--primary-glow) / 0.04) 0%, transparent 40%);
-    background-size: 600px 600px, 800px 800px, 1000px 1000px;
-    background-attachment: fixed;
-  }
-
-  /* ============================================
-     SVG BACKGROUNDS — Light
-     ============================================ */
-  body.light-bg-svg {
-    background-image:
-      radial-gradient(circle at 50% 50%, rgb(var(--primary) / 0.04) 0%, transparent 50%),
-      radial-gradient(circle at 20% 30%, rgb(var(--primary-glow) / 0.03) 0%, transparent 40%),
-      radial-gradient(circle at 80% 70%, rgb(var(--primary-glow) / 0.02) 0%, transparent 40%);
-    background-size: 600px 600px, 800px 800px, 1000px 1000px;
-    background-attachment: fixed;
-  }
 }
 
 @layer base {
@@ -321,10 +298,6 @@
     border-radius: var(--radius-md);
   }
 
-  /* Spotlight text glow */
-  .spotlight {
-    text-shadow: 0 0 20px rgb(var(--primary-glow) / 0.4);
-  }
 }
 
 @keyframes shimmer {
@@ -364,7 +337,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground font-medium transition-all duration-200 hover:bg-primary/90 hover:shadow-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground font-medium transition-all duration-200 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95;
   }
 
   .btn-outline {
@@ -449,19 +422,19 @@
        BRAND PALETTE — Dark
        Preto fosco + Azul escuro profundo + Branco spotlight
        ============================================ */
-    --background: 8 10 16;
+    --background: 5 6 21;
     --foreground: 245 246 250;
 
-    --card: 12 15 22;
+    --card: 10 11 30;
     --card-foreground: 245 246 250;
 
-    --popover: 12 15 22;
+    --popover: 10 11 30;
     --popover-foreground: 245 246 250;
 
-    --primary: 30 58 238;
+    --primary: 139 61 255;
     --primary-foreground: 255 255 255;
 
-    --primary-glow: 59 130 246;
+    --primary-glow: 79 124 255;
     --primary-glow-foreground: 255 255 255;
 
     --secondary: 212 216 230;
@@ -470,45 +443,34 @@
     --muted: 71 85 105;
     --muted-foreground: 148 163 184;
 
-    --accent: 30 58 238;
+    --accent: 37 99 235;
     --accent-foreground: 255 255 255;
 
     --destructive: 239 68 68;
     --destructive-foreground: 255 255 255;
 
-    --border: 255 255 255 / 0.10;
+    --border: 255 255 255 / 0.08;
     --border-strong: 255 255 255 / 0.20;
     --input: 255 255 255 / 0.10;
-    --ring: 30 58 238;
+    --ring: 139 61 255;
 
     /* Shadows - dark theme (escuros e sutis) */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.3);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.3);
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.3);
-    --shadow-glow: 0 0 60px rgb(30 58 238 / 0.15);
-    --shadow-glow-primary: 0 0 40px rgb(30 58 238 / 0.25);
+    --shadow-glow: 0 12px 32px rgb(0 0 0 / 0.28);
+    --shadow-glow-primary: 0 8px 24px rgb(0 0 0 / 0.24);
   }
 
-  .dark-bg {
-    background: rgb(var(--background));
-  }
 
-  .light-bg {
-    background: rgb(var(--background));
-  }
-
-  .dark-bg-svg,
-  .light-bg-svg {
-    display: none !important;
-  }
 }
 /* ============================================
    API CONCEPT — utilidades da reformulação
    ============================================ */
 @layer utilities {
   .gradient-name {
-    background: linear-gradient(92deg, rgb(var(--primary)) 0%, #6d5cff 55%, #38bdf8 100%);
+    background: linear-gradient(92deg, #8b3dff 0%, #6d5cff 55%, #4f7cff 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -531,6 +493,61 @@
     animation: marquee 32s linear infinite;
   }
   .marquee-track:hover { animation-play-state: paused; }
+
+  /* Foto da hero esmaecendo: a base dissolve no fundo da página */
+  .hero-pose-fade {
+    mask-image: linear-gradient(to bottom, black 78%, transparent 99%);
+    -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 99%);
+  }
+
+  /* Cenas soltas mesclando no fundo, no mesmo padrão contido da hero:
+     dissolução forte em todas as bordas, sem cara de retângulo. */
+  .scene-merge {
+    mask-image:
+      linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%),
+      radial-gradient(ellipse 84% 82% at 50% 50%, black 68%, transparent 99%);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%),
+      radial-gradient(ellipse 84% 82% at 50% 50%, black 68%, transparent 99%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+  .binary-merge {
+    mask-image:
+      linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%),
+      radial-gradient(ellipse 72% 70% at 50% 50%, black 48%, transparent 97%);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%),
+      radial-gradient(ellipse 72% 70% at 50% 50%, black 48%, transparent 97%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+  .king-merge {
+    mask-image:
+      linear-gradient(to right, transparent 0%, black 14%, black 88%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%),
+      radial-gradient(ellipse 82% 86% at 50% 50%, black 70%, transparent 99%);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, black 14%, black 88%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%),
+      radial-gradient(ellipse 82% 86% at 50% 50%, black 70%, transparent 99%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+  .top-person-fade {
+    mask-image:
+      linear-gradient(to bottom, black 72%, transparent 99%),
+      radial-gradient(ellipse 88% 86% at 50% 42%, black 62%, transparent 99%);
+    -webkit-mask-image:
+      linear-gradient(to bottom, black 72%, transparent 99%),
+      radial-gradient(ellipse 88% 86% at 50% 42%, black 62%, transparent 99%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

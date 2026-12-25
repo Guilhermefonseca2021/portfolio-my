@@ -39,7 +39,7 @@ export default function AdminHeader({ userEmail }: AdminHeaderProps) {
             <Moon className="h-5 w-5" />
           )}
         </Button>
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg border border-border bg-secondary text-xs">
+        <div className="hidden max-w-56 items-center gap-2 truncate rounded-lg border border-border px-3 py-1.5 text-xs md:flex">
           <span className="text-muted-foreground">{userEmail}</span>
         </div>
       </div>

@@ -1,6 +1,5 @@
-import { motion } from "framer-motion";
 import { Search, Layers, Code, CheckCircle, Rocket } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
 
 const STEPS = [
@@ -43,7 +42,7 @@ const STEPS = [
 
 export default function Process() {
   return (
-    <section id="processo" className="relative px-6 py-24 lg:py-32 overflow-hidden">
+    <section id="processo" className="relative px-6 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           route="/processo"
@@ -51,71 +50,33 @@ export default function Process() {
           subtitle="Cada projeto segue um método estruturado para garantir qualidade, previsibilidade e entregas consistentes — do request ao deploy."
         />
 
-        <div className="relative">
-          {/* Connector line */}
-          <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border hidden lg:block" />
-
-          <div className="grid gap-8 lg:grid-cols-12">
-            {STEPS.map((step, i) => (
-              <ProcessStep
-                key={step.number}
-                step={step}
-                index={i}
-                total={STEPS.length}
-              />
-            ))}
-          </div>
-        </div>
+        <ol className="max-w-3xl">
+          {STEPS.map((step, i) => (
+            <Reveal key={step.number} delay={i * 0.05}>
+              <li className="relative grid grid-cols-[3rem_1fr] gap-5 pb-12 last:pb-0 sm:grid-cols-[4rem_1fr] sm:gap-8">
+                {i < STEPS.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-6 top-14 w-px bg-border sm:left-8"
+                  />
+                )}
+                <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background font-mono text-sm font-bold text-primary sm:h-16 sm:w-16 sm:text-base">
+                  {step.number}
+                </span>
+                <div className="pt-1 sm:pt-3">
+                  <h3 className="flex items-center gap-3 font-display text-xl font-bold tracking-tight">
+                    {step.title}
+                    <step.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  </h3>
+                  <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
+                    {step.description}
+                  </p>
+                </div>
+              </li>
+            </Reveal>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
-
-function ProcessStep({
-  step,
-  index,
-  total,
-}: {
-  step: (typeof STEPS)[number];
-  index: number;
-  total: number;
-}) {
-  const Icon = step.icon;
-  const isLast = index === total - 1;
-  const isEven = index % 2 === 0;
-
-  return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      className={cn(
-        "relative lg:col-span-6 px-4",
-        isEven ? "lg:col-start-1" : "lg:col-start-7"
-      )}
-    >
-      <div className={cn("relative", !isLast && "pb-16")}>
-        {/* Connector dots */}
-        <div className="absolute left-1/2 -top-1 w-3 h-3 rounded-full bg-primary border-4 border-card lg:left-auto lg:right-full lg:-top-0.5" />
-        {!isLast && (
-          <div className="absolute left-1/2 top-1/4 bottom-[calc(50%+6px)] w-[1px] bg-border lg:left-auto lg:right-full lg:top-0 lg:bottom-auto lg:h-[calc(50%-6px)]" />
-        )}
-
-        <div className={cn("relative z-10", isEven ? "pr-8 lg:pr-0 lg:pl-8" : "pl-8 lg:pl-0 lg:pr-8")}>
-          {/* Number badge */}
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary bg-primary text-primary-foreground text-sm font-bold mb-4">
-            {step.number}
-          </div>
-
-          <h3 className="text-lg font-semibold leading-none tracking-tight mb-2">
-            {step.title}
-          </h3>
-          <p className="text-sm text-muted leading-relaxed max-w-md">
-            {step.description}
-          </p>
-          <Icon className="h-5 w-5 text-primary mt-4" />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-

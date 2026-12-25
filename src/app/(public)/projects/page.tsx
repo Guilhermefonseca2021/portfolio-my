@@ -17,16 +17,20 @@ export default async function ProjectsPage() {
     <section className="px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <RouteLabel method="GET" path="/projetos" status="200 OK" className="mb-5" />
-        <h1 className="mb-12 font-display text-6xl font-bold uppercase leading-[0.95] tracking-tight lg:text-8xl">
+        <h1 className="font-display text-6xl font-bold uppercase leading-[0.95] tracking-tight lg:text-8xl">
           <span className="gradient-name">Projetos</span>
         </h1>
-        <div className="grid gap-6 md:grid-cols-3">
+        <p className="mb-14 mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          Trabalhos desenvolvidos com foco em arquitetura, performance e
+          qualidade de engenharia.
+        </p>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.length > 0 ? (
             items.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))
           ) : (
-            <div className="col-span-3 py-24 text-center">
+            <div className="rounded-2xl border border-dashed border-border px-6 py-24 text-center md:col-span-2 lg:col-span-3">
               <p className="text-muted-foreground">Nenhum projeto publicado ainda.</p>
             </div>
           )}
